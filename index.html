@@ -3,321 +3,1352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sprout & Quiz</title>
+  <title>Botanical Trivia Quiz</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-forest-dark: #07140e;
+      --gold-lightning: #ffd54f;
+      --text-soft: #e9f5ee;
+    }
+    html {
+      font-size: 16px;
+    }
+    @media (min-width: 1440px) {
+      html {
+        font-size: 18px;
+      }
+    }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #f0fdf4;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-forest-dark);
+      color: var(--text-soft);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(255, 213, 79, 0.16) 0px, transparent 48%),
+        radial-gradient(at 90% 10%, rgba(34, 197, 94, 0.14) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(245, 183, 0, 0.12) 0px, transparent 55%),
+        linear-gradient(180deg, #06120c 0%, #0a1d14 55%, #06120c 100%);
     }
-
-    .font-heading {
-      font-family: 'Fredoka', sans-serif;
+    .font-soft-title { font-family: 'Quicksand', sans-serif; }
+    .font-phonetic { font-family: 'Fira Code', monospace; }
+    .gold-edge-card {
+      background: linear-gradient(165deg, rgba(16, 42, 30, 0.96), rgba(8, 23, 16, 0.98));
+      border: 1.5px solid rgba(255, 213, 79, 0.58);
+      box-shadow:
+        0 0 0 1px rgba(255, 213, 79, 0.14) inset,
+        0 0 24px -4px rgba(255, 213, 79, 0.32),
+        0 20px 40px -15px rgba(0, 0, 0, 0.72);
     }
-
-    .botanical-bg {
-      background-image: radial-gradient(#86efac 1.25px, transparent 1.25px);
-      background-size: 28px 28px;
+    .gold-btn-glow {
+      border: 1.5px solid #ffe082;
+      box-shadow: 0 0 16px rgba(255, 213, 79, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
-
-    @keyframes gentleSway {
-      0%, 100% { transform: rotate(-2deg); }
-      50% { transform: rotate(2deg); }
+    .gold-btn-glow:hover,
+    .gold-btn-glow:focus-visible {
+      box-shadow: 0 0 26px rgba(255, 213, 79, 0.65);
     }
-
-    .sway {
-      animation: gentleSway 3s ease-in-out infinite;
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ffd54f;
+      outline-offset: 2px;
     }
-
-    @keyframes growStep {
-      0% { transform: scale(0.82); }
-      65% { transform: scale(1.1); }
-      100% { transform: scale(1); }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.38); opacity: 0; }
     }
-
-    .grow-anim {
-      animation: growStep 0.35s ease-out;
+    .speaking-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #ffd54f;
+      animation: pulseRing 1.05s ease-out infinite;
     }
-
-    .soil-dry {
-      fill: #b45309;
-      transition: fill 0.4s ease;
+    @keyframes gentleBreeze {
+      0%, 100% { transform: rotate(-0.8deg); }
+      50% { transform: rotate(0.9deg); }
     }
-
-    .soil-wet {
-      fill: #451a03;
-      transition: fill 0.4s ease;
+    .garden-sway {
+      transform-origin: 150px 188px;
+      animation: gentleBreeze 6s ease-in-out infinite;
     }
-
-    @keyframes dropFall {
-      0% { transform: translateY(-10px); opacity: 1; }
-      100% { transform: translateY(55px); opacity: 0; }
+    @keyframes petalDrift {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0.9; }
+      50% { transform: translate(6px, 8px) rotate(18deg); opacity: 1; }
+      100% { transform: translate(-2px, 16px) rotate(-10deg); opacity: 0.75; }
     }
-
-    .drop {
-      font-size: 1.1rem;
-      animation: dropFall 0.7s linear infinite;
+    .petal-drift {
+      animation: petalDrift 5.5s ease-in-out infinite alternate;
     }
-
-    .drop-delay-1 { animation-delay: 0.2s; }
-    .drop-delay-2 { animation-delay: 0.4s; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #07140e; }
+    ::-webkit-scrollbar-thumb {
+      background: #1b4332;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 213, 79, 0.35);
+    }
+    @keyframes floatUpBurst {
+      0% { transform: translate(-50%, 0) scale(0.85); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(1.12); opacity: 0; }
+    }
+    .burst-badge {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      pointer-events: none;
+      animation: floatUpBurst 0.9s ease-out forwards;
+      z-index: 20;
+    }
+    .clickable-plant-box {
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .clickable-plant-box:hover,
+    .clickable-plant-box:focus-visible {
+      transform: translateY(-2px);
+      border-color: #ffd54f;
+      box-shadow: 0 0 20px rgba(255, 213, 79, 0.35);
+    }
+    .clickable-plant-box:active {
+      transform: scale(0.985);
+    }
   </style>
 </head>
-<body class="botanical-bg min-h-screen text-slate-800 flex flex-col justify-between">
-
-  <header class="bg-white/90 backdrop-blur border-b border-emerald-100 sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-2xl">🌱</span>
-        <div>
-          <h1 class="font-heading text-lg md:text-xl font-bold text-emerald-950 leading-none">Sprout & Quiz</h1>
-          <p class="text-xs text-emerald-600">Plant trivia with quiz</p>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#ffd54f]/25 selection:text-[#ffd54f]">
+  <!-- Header -->
+  <header class="bg-[#07150f]/92 backdrop-blur-md border-b border-[#ffd54f]/40 sticky top-0 z-30 shadow-[0_4px_24px_rgba(255,213,79,0.14)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#113022] flex items-center justify-center text-xl border border-[#ffd54f]/65 shadow-[0_0_12px_rgba(255,213,79,0.3)] shrink-0">
+          🌼
         </div>
+        <div class="min-w-0">
+          <h1 class="font-soft-title text-lg sm:text-xl xl:text-2xl font-bold text-[#ffd54f] leading-tight tracking-wide">
+            Botanical Trivia Quiz
+          </h1>
+          <p id="traveler-greeting" class="text-[11px] text-[#9ec2ae] truncate"></p>
+        </div>
+        <img
+          src="15877.png"
+          alt="Dabloon Cat Sticker"
+          onerror="this.style.display='none'"
+          class="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-xl border-2 border-white rotate-8 shrink-0 shadow-md"
+        />
       </div>
-      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 transition">
-        <span id="sound-icon">🔊</span> <span id="sound-text">Sound ON</span>
-      </button>
+
+      <nav class="flex flex-wrap items-center gap-1.5 bg-[#0b2017] p-1 rounded-2xl border border-[#ffd54f]/35 w-full lg:w-auto justify-center">
+        <button id="tab-trivia" type="button" onclick="switchSection('trivia')" class="nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#d8efe2] hover:bg-[#143627]">
+          Trivia &amp; Plants
+        </button>
+        <button id="tab-quiz" type="button" onclick="switchSection('quiz')" class="nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#d8efe2] hover:bg-[#143627]">
+          Trivia Quiz (+Coins)
+        </button>
+        <button id="tab-shop" type="button" onclick="switchSection('shop')" class="nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#d8efe2] hover:bg-[#143627]">
+          Seed &amp; Care Shop
+        </button>
+        <button id="tab-garden" type="button" onclick="switchSection('garden')" class="nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-[#ffd54f] text-[#07140e] shadow-[0_0_12px_rgba(255,213,79,0.45)]">
+          My Plants (<span id="nav-garden-count">1</span>)
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 ml-auto lg:ml-0">
+        <div class="px-3.5 py-1.5 rounded-full bg-[#133324] border border-[#ffd54f]/65 text-xs sm:text-sm font-bold text-[#ffd54f] shadow-[0_0_12px_rgba(255,213,79,0.2)] flex items-center gap-1.5">
+          <span>🪙</span> <span id="header-coins">60</span> Coins
+        </div>
+        <button id="btn-voice-test" type="button" onclick="speakText('Welcome to Botanical Trivia Quiz. Answer questions to earn coins and grow plants in your garden.', 0.95, this)" class="relative px-3 py-1.5 rounded-full bg-[#112e21] hover:bg-[#183f2e] border border-[#ffd54f]/45 text-xs sm:text-sm font-bold text-[#e9f5ee] transition">
+          🎙️ <span class="hidden md:inline">Voice</span>
+        </button>
+        <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-[#112e21] hover:bg-[#183f2e] border border-[#ffd54f]/45 text-xs sm:text-sm font-bold text-[#e9f5ee] transition">
+          <span id="sound-icon">🔔</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow flex items-center justify-center">
-
-    <section id="select-screen" class="w-full bg-white rounded-3xl p-6 md:p-8 shadow-lg border border-emerald-100 text-center">
-      <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-        Step 1 • Pick Your Plant
-      </span>
-      <h2 class="font-heading text-2xl md:text-3xl font-bold text-slate-900 mb-6">
-        Which plant do you want to grow?
-      </h2>
-
-      <div id="plant-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-left"></div>
-
-      <button type="button" onclick="openTriviaScreen()" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base shadow-md transition active:scale-95">
-        Read Trivia First →
-      </button>
-    </section>
-
-    <section id="trivia-screen" class="hidden w-full bg-white rounded-3xl p-6 md:p-8 shadow-lg border border-emerald-100 text-center">
-      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
-        Step 2 • Plant Trivia (10 Tips)
-      </span>
-      <h2 class="font-heading text-2xl md:text-3xl font-bold text-slate-900 mb-2">
-        Quick Trivia Before Your Quiz
-      </h2>
-      <p class="text-sm text-slate-500 mb-6">
-        Growing: <strong id="trivia-plant-name" class="text-emerald-700"></strong>
-      </p>
-
-      <div class="max-w-xl mx-auto bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 mb-6 text-left">
-        <div class="flex items-center justify-between text-xs font-bold text-emerald-700 uppercase mb-2">
-          <span id="trivia-counter">Trivia 1 / 10</span>
-          <span>💡 Did You Know?</span>
-        </div>
-        <h3 id="trivia-title" class="font-heading text-lg font-bold text-slate-900 mb-2"></h3>
-        <p id="trivia-body" class="text-sm text-slate-700 leading-relaxed"></p>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <button type="button" onclick="nextTriviaCard()" class="px-5 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-heading font-bold text-sm transition">
-          Next Trivia Tip ↻
-        </button>
-        <button type="button" onclick="startQuiz()" class="px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm shadow-md transition active:scale-95">
-          Proceed to Quiz (10 Items) 🌱
-        </button>
-      </div>
-    </section>
-
-    <section id="quiz-screen" class="hidden w-full grid grid-cols-1 md:grid-cols-12 gap-6">
-
-      <div class="md:col-span-5 bg-gradient-to-b from-sky-50 via-emerald-50 to-amber-50 rounded-3xl p-5 border border-emerald-100 shadow-lg flex flex-col justify-between items-center min-h-[380px] relative overflow-hidden">
-        <div class="w-full flex items-center justify-between text-xs font-bold">
-          <span id="quiz-plant-label" class="px-3 py-1 rounded-full bg-white text-emerald-800 border border-emerald-200">
-            🌰 Sunflower
-          </span>
-          <span class="px-3 py-1 rounded-full bg-white text-amber-800 border border-amber-200">
-            Growth: <strong id="growth-label">0/10</strong>
-          </span>
-        </div>
-
-        <p id="plant-message" class="text-xs font-semibold text-emerald-950 bg-white/90 px-3.5 py-2 rounded-2xl border border-emerald-200 text-center max-w-[90%] my-2">
-          Let's grow step by step!
-        </p>
-
-        <div id="water-fx" class="hidden absolute top-16 inset-x-0 flex justify-center gap-4 pointer-events-none">
-          <span class="drop">💧</span>
-          <span class="drop drop-delay-1">💧</span>
-          <span class="drop drop-delay-2">💧</span>
-        </div>
-
-        <div class="flex flex-col items-center my-auto">
-          <div id="plant-emoji" class="text-7xl select-none sway -mb-3 z-10">🌰</div>
-          <svg viewBox="0 0 140 85" class="w-36 h-24 overflow-visible" aria-hidden="true">
-            <ellipse id="soil" cx="70" cy="22" rx="44" ry="8" class="soil-dry" />
-            <path d="M24 22 L34 74 Q36 80 42 80 L98 80 Q104 80 106 74 L116 22 Z"
-                  fill="#fef3c7" stroke="#92400e" stroke-width="3" stroke-linejoin="round" />
-            <rect x="18" y="14" width="104" height="10" rx="5"
-                  fill="#fde68a" stroke="#92400e" stroke-width="3" />
-          </svg>
-        </div>
-
-        <button type="button" onclick="waterManually()" class="w-full py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold transition">
-          🚿 Give Extra Water
-        </button>
-      </div>
-
-      <div class="md:col-span-7 bg-white rounded-3xl p-5 md:p-6 border border-emerald-100 shadow-lg flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="q-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
-              Question 1 of 10
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-6 md:py-8 flex-grow">
+    <section id="section-trivia" class="hidden space-y-6">
+      <div class="gold-edge-card rounded-[2rem] p-5 sm:p-7 xl:p-9">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#ffd54f]/25 pb-5 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[#163b2b] border border-[#ffd54f]/50 text-[#ffd54f] text-xs font-bold mb-2">
+              ✨ Botanical Trivia &amp; Pronunciation (Scientific Names Here)
             </span>
-            <span id="backup-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-              🛟 Backup Question
+            <h2 class="font-soft-title text-xl sm:text-2xl xl:text-3xl font-bold text-white">
+              Learn Plant Trivia &amp; How to Say Scientific Names
+            </h2>
+            <p class="text-xs sm:text-sm text-[#a8ccb8] mt-1">
+              Pronunciations and sound guides are listed here.
+            </p>
+          </div>
+          <button type="button" onclick="switchSection('quiz')" class="gold-btn-glow px-6 py-3 rounded-2xl bg-[#ffd54f] hover:bg-[#ffe082] text-[#07140e] font-soft-title font-bold text-sm shrink-0">
+            Start Quiz
+          </button>
+        </div>
+        <div class="bg-[#081911]/90 border border-[#ffd54f]/50 rounded-3xl p-4 sm:p-6 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="trivia-badge" class="px-3 py-1 rounded-full bg-[#163b2b] border border-[#ffd54f]/45 text-[#ffd54f] text-xs font-bold">
+              Trivia Card 1 of 6
             </span>
-            <span class="text-xs font-bold text-slate-600">
-              ⭐ <strong id="score-display" class="text-emerald-600 text-sm">0</strong>
+            <span id="trivia-origin" class="px-3 py-1 rounded-full bg-[#112c20] border border-[#ffd54f]/30 text-[#d8efe2] text-xs font-bold">
+              Japan &amp; Spring Gardens
             </span>
           </div>
-
-          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-5">
-            <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 w-0"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <h3 id="trivia-heading" class="font-soft-title text-xl xl:text-2xl font-bold text-[#ffd54f]"></h3>
+              <div class="bg-[#0e281c] border border-[#ffd54f]/35 rounded-2xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#9ec2ae] block">Scientific Name (Trivia)</span>
+                    <span id="trivia-scientific" class="text-base sm:text-lg font-bold italic text-white"></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="speakTrivia(0.95, this)" class="relative px-3 py-2 rounded-xl bg-[#ffd54f] text-[#07140e] font-bold text-xs">
+                      🔊 Say Name
+                    </button>
+                    <button type="button" onclick="speakTrivia(0.65, this)" class="relative px-3 py-2 rounded-xl bg-[#153a2a] border border-[#ffd54f]/40 text-[#e9f5ee] font-bold text-xs">
+                      🐢 Slow
+                    </button>
+                  </div>
+                </div>
+                <div class="text-xs text-[#b7d6c5]">
+                  Easy Sound Guide: <code id="trivia-phonetic" class="font-phonetic text-[#ffd54f] bg-[#07150f] px-2.5 py-0.5 rounded-md border border-[#ffd54f]/30"></code>
+                </div>
+              </div>
+              <p id="trivia-story" class="text-sm xl:text-base text-[#e1f1e8] leading-relaxed"></p>
+            </div>
+            <div class="lg:col-span-5 bg-[#0f2c1f] border border-[#ffd54f]/45 rounded-2xl p-5 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#ffd54f]">Easy Pronunciation Tip</div>
+              <p id="trivia-tip" class="text-sm text-[#e9f5ee] leading-relaxed"></p>
+              <div class="pt-2 border-t border-[#ffd54f]/20 text-xs text-[#b7d6c5]">
+                <strong class="text-[#ffd54f] block mb-0.5">Garden Note:</strong>
+                <span id="trivia-note"></span>
+              </div>
+            </div>
           </div>
-
-          <h3 id="question-text" class="font-heading text-lg md:text-xl font-bold text-slate-900 mb-4"></h3>
-          <div id="options-box" class="space-y-2.5 mb-4"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-[#ffd54f]/20">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="prevTrivia()" class="px-4 py-2 rounded-xl bg-[#112e21] hover:bg-[#173e2d] border border-[#ffd54f]/40 text-xs font-bold text-[#e9f5ee]">
+                Prev Trivia
+              </button>
+              <button type="button" onclick="nextTrivia()" class="px-4 py-2 rounded-xl bg-[#112e21] hover:bg-[#173e2d] border border-[#ffd54f]/40 text-xs font-bold text-[#e9f5ee]">
+                Next Trivia
+              </button>
+            </div>
+          </div>
         </div>
-
         <div>
-          <div id="feedback-box" class="hidden rounded-2xl p-3 mb-3 text-xs md:text-sm border">
-            <p id="feedback-title" class="font-bold mb-0.5"></p>
-            <p id="feedback-desc" class="text-slate-700"></p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-soft-title text-xl font-bold text-white">
+                Plant Directory (<span id="directory-count">50</span> Plants)
+              </h3>
+            </div>
+            <input id="plant-search" type="text" oninput="renderPlantDirectory()" placeholder="Search plant name or origin..." class="w-full sm:w-72 px-4 py-2.5 rounded-xl bg-[#07160f] border border-[#ffd54f]/45 text-xs sm:text-sm text-white placeholder-[#7da38e] focus:outline-none focus:border-[#ffd54f]" />
           </div>
-          <div class="flex justify-end">
-            <button id="btn-next" type="button" onclick="nextQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm transition">
-              Next →
-            </button>
+          <div id="plant-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-quiz" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 gold-edge-card rounded-[2rem] p-5 flex flex-col justify-between items-center text-center">
+          <div class="w-full flex items-center justify-between text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#133324] border border-[#ffd54f]/45 text-[#ffd54f]">
+              🪙 Earn +15 Coins
+            </span>
+            <span class="px-3 py-1 rounded-full bg-[#133324] border border-[#ffd54f]/45 text-[#d8efe2]">
+              Streak: <strong id="quiz-streak" class="text-[#ffd54f]">0</strong>
+            </span>
+          </div>
+          <div class="my-4 w-full bg-[#081a12] border border-[#ffd54f]/40 rounded-3xl p-4">
+            <div class="text-[11px] uppercase tracking-wider text-[#9ec2ae] font-bold mb-1">Active Garden Plant</div>
+            <div id="quiz-active-plant-name" class="font-soft-title text-xl font-bold text-[#ffd54f]">Sakura Cherry Blossom</div>
+            <div id="quiz-active-plant-stage" class="text-xs text-[#b7d6c5] mt-0.5">Stage 4/8 • Woody Trunk &amp; Limbs</div>
+            <div id="quiz-mini-svg" tabindex="0" role="button" onclick="switchSection('garden')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchSection('garden');}" title="Click to open My Plants" class="clickable-plant-box w-full h-44 mx-auto my-2 rounded-2xl overflow-hidden border border-[#ffd54f]/30"></div>
+            <p class="text-xs text-[#9ec2ae] leading-relaxed">
+              Earn dabloon coins from the quiz, get supplies in <strong>Seed &amp; Care Shop</strong>, and grow plants in <strong>My Plants</strong> meow!
+            </p>
+          </div>
+          <button type="button" onclick="switchSection('shop')" class="w-full py-3 px-4 rounded-xl bg-[#143727] hover:bg-[#1b4833] border border-[#ffd54f]/55 text-[#ffd54f] font-bold text-xs sm:text-sm transition">
+            Go to Seed &amp; Care Shop
+          </button>
+        </div>
+        <div class="lg:col-span-8 gold-edge-card rounded-[2rem] p-5 sm:p-7 xl:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span id="q-progress-badge" class="px-3 py-1 rounded-full bg-[#153a2a] border border-[#ffd54f]/45 text-[#ffd54f] text-xs font-bold">
+                Trivia Question 1 of 5
+              </span>
+              <button type="button" onclick="speakCurrentQuestion(this)" class="relative px-3 py-1.5 rounded-full bg-[#0e281c] hover:bg-[#153a2a] border border-[#ffd54f]/40 text-xs font-bold text-[#e9f5ee]">
+                🎙️ Read Aloud
+              </button>
+            </div>
+            <div class="w-full h-2 bg-[#07150f] rounded-full overflow-hidden border border-[#ffd54f]/25 mb-5">
+              <div id="q-progress-bar" class="h-full bg-gradient-to-r from-[#22c55e] to-[#ffd54f] transition-all duration-500 w-0"></div>
+            </div>
+            <h2 id="q-prompt" class="font-soft-title text-xl xl:text-2xl font-bold text-white mb-5 leading-snug"></h2>
+            <div id="q-options" class="space-y-3 mb-5"></div>
+          </div>
+          <div>
+            <div id="q-feedback" class="hidden rounded-2xl p-4 mb-4 border">
+              <p id="q-feedback-title" class="font-bold text-sm mb-1"></p>
+              <p id="q-feedback-body" class="text-xs sm:text-sm text-[#e3f3ea]"></p>
+            </div>
+            <div class="flex items-center justify-between">
+              <button id="btn-q-next" type="button" onclick="nextQuizQuestion()" class="hidden gold-btn-glow px-6 py-3 rounded-xl bg-[#ffd54f] hover:bg-[#ffe082] text-[#07140e] font-soft-title font-bold text-sm">
+                Next Question
+              </button>
+            </div>
           </div>
         </div>
       </div>
-
     </section>
 
-    <section id="result-screen" class="hidden w-full bg-white rounded-3xl p-6 md:p-8 shadow-lg border border-emerald-100 text-center">
-      <div id="final-plant" class="text-6xl mb-2">🌻</div>
-      <h2 id="result-heading" class="font-heading text-2xl md:text-3xl font-bold text-slate-900 mb-1"></h2>
-      <p id="result-subtext" class="text-sm text-slate-600 mb-5"></p>
-
-      <div class="grid grid-cols-3 gap-3 max-w-md mx-auto bg-emerald-50 border border-emerald-100 rounded-2xl p-4 mb-6">
-        <div>
-          <div class="text-[11px] font-bold text-emerald-800">Correct</div>
-          <div id="stat-correct" class="font-heading text-xl font-bold text-emerald-600">0</div>
+    <section id="section-shop" class="hidden space-y-6">
+      <div class="gold-edge-card rounded-[2rem] p-5 sm:p-7 xl:p-9">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#ffd54f]/25 pb-5 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[#153a2a] border border-[#ffd54f]/50 text-[#ffd54f] text-xs font-bold mb-2">
+              Botanical Shop
+            </span>
+            <h2 class="font-soft-title text-xl sm:text-2xl xl:text-3xl font-bold text-white">
+              Spend Dabloon Coins on Seeds &amp; Garden Care Supplies
+            </h2>
+          </div>
+          <div class="bg-[#081a12] border border-[#ffd54f]/65 rounded-2xl px-5 py-3 text-center shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#9ec2ae]">Your Wallet</div>
+            <div class="font-soft-title text-2xl font-bold text-[#ffd54f]">🪙 <span id="shop-coins">60</span></div>
+          </div>
+        </div>
+        <div class="mb-8">
+          <h3 class="font-soft-title text-lg font-bold text-[#ffd54f] mb-3">1. Growth Supplies (Advances Plant Stages)</h3>
+          <div id="supply-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
         </div>
         <div>
-          <div class="text-[11px] font-bold text-emerald-800">Growth</div>
-          <div id="stat-growth" class="font-heading text-xl font-bold text-amber-600">0/10</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-bold text-emerald-800">Backups Used</div>
-          <div id="stat-backups" class="font-heading text-xl font-bold text-sky-600">0/5</div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="font-soft-title text-lg font-bold text-[#ffd54f]">
+                2. Plant Seed Packets (<span id="seed-shop-count">50</span> Species)
+              </h3>
+              <p class="text-xs text-[#9ec2ae]">Search by plant name, origin, or type to find the exact seed you want.</p>
+            </div>
+            <input id="seed-search" type="text" oninput="renderShop()" placeholder="Search seed packets..." class="w-full sm:w-72 px-4 py-2.5 rounded-xl bg-[#07160f] border border-[#ffd54f]/45 text-xs sm:text-sm text-white placeholder-[#7da38e] focus:outline-none focus:border-[#ffd54f]" />
+          </div>
+          <div id="seed-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
       </div>
-
-      <button type="button" onclick="resetToStart()" class="px-7 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm shadow-md transition">
-        Grow Another Plant 🌱
-      </button>
     </section>
 
+    <section id="section-garden" class="space-y-6">
+      <div class="gold-edge-card rounded-[2rem] p-5 sm:p-7 xl:p-9">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#ffd54f]/25 pb-5 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[#153a2a] border border-[#ffd54f]/50 text-[#ffd54f] text-xs font-bold mb-2">
+              Sunlit Botanical Conservatory
+            </span>
+            <h2 class="font-soft-title text-xl sm:text-2xl xl:text-3xl font-bold text-white">
+              My Plants — 8-Stage Botanical Growth
+            </h2>
+            <p class="text-xs sm:text-sm text-[#a8ccb8] mt-1">
+              Use <strong>🪨 Soil</strong>, <strong>💧 Water</strong>, or <strong>☀️ Sun</strong> to grow your plants.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+            <span class="px-3 py-1.5 rounded-xl bg-[#0b2117] border border-[#ffd54f]/45 text-[#e9f5ee]">
+              🪨 Soil: <strong id="inv-soil" class="text-[#ffd54f]">3</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-[#0b2117] border border-[#ffd54f]/45 text-[#e9f5ee]">
+              💧 Water: <strong id="inv-water" class="text-[#ffd54f]">3</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-[#0b2117] border border-[#ffd54f]/45 text-[#e9f5ee]">
+              ☀️ Sun: <strong id="inv-sun" class="text-[#ffd54f]">3</strong>
+            </span>
+          </div>
+        </div>
+        <div id="garden-action-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-[#143929] border border-[#ffd54f]/60 text-xs sm:text-sm font-bold text-[#ffd54f]"></div>
+        <div id="my-plants-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
   </main>
+
+  <footer class="text-center text-xs sm:text-sm text-[#9ec2ae] py-5 px-4 border-t border-[#ffd54f]/20 bg-[#06120c]/80">
+    <p class="font-soft-title font-semibold text-[#ffd54f] tracking-wide">
+      Botanical Trivia Quiz
+    </p>
+    <p class="mt-1 text-xs text-[#b7d6c5]">
+      Developed by <span class="text-white font-semibold">Jhazmin Rugas</span> &amp; <span class="text-white font-semibold">Sharmen T. De Paz</span>
+    </p>
+    <p class="mt-1 text-xs text-[#b7d6c5]">
+      Traveler: <span id="footer-traveler-name" class="text-white font-semibold">Kim Russel J. Agpaoa</span>
+    </p>
+  </footer>
 
   <script>
     let audioCtx = null;
     let muted = false;
-
-    function playTone(freq, type = "sine", duration = 0.16) {
+    function playTone(freq, type = "sine", duration = 0.2) {
       if (muted) return;
       try {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
           audioCtx = new Ctx();
         }
         if (audioCtx.state === "suspended") audioCtx.resume();
-
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
     }
-
     function toggleSound() {
       muted = !muted;
-      document.getElementById("sound-icon").textContent = muted ? "🔇" : "🔊";
-      document.getElementById("sound-text").textContent = muted ? "Sound OFF" : "Sound ON";
+      document.getElementById("sound-icon").textContent = muted ? "🔕" : "🔔";
+    }
+    function speakText(text, rate = 0.95, btnEl = null) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = rate;
+        u.pitch = 1.02;
+        if (btnEl) {
+          btnEl.classList.add("speaking-pulse");
+          u.onend = () => btnEl.classList.remove("speaking-pulse");
+          u.onerror = () => btnEl.classList.remove("speaking-pulse");
+        }
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
 
-    const PLANTS = [
-      { id: "sunflower", name: "Sunflower", stages: ["🌰", "🌱", "🌿", "🌼", "🌻"] },
-      { id: "cherry", name: "Cherry Tree", stages: ["🌰", "🌱", "🌿", "🌿", "🌸"] },
-      { id: "cactus", name: "Cactus", stages: ["🌰", "🌱", "🌿", "🌵", "🌵"] },
-      { id: "palm", name: "Palm Tree", stages: ["🌰", "🌱", "🌿", "🍃", "🌴"] }
-    ];
+    const RAW_PLANTS_50 = [
+      { name: "African Violet", scientific: "Saintpaulia ionantha", phonetic: "saynt-PAWL-ee-uh eye-oh-NAN-thuh", origin: "Tanzania & Kenya", type: "bloom", cost: 25, tip: "Soft fuzzy leaves and violet blossoms." },
+      { name: "Aloe Vera", scientific: "Aloe barbadensis", phonetic: "AL-oh bar-buh-DEN-sis", origin: "Arabian Peninsula & Tropics", type: "succulent", cost: 20, tip: "Plump leaves storing soothing gel." },
+      { name: "Anthurium", scientific: "Anthurium andraeanum", phonetic: "an-THOOR-ee-um an-dree-AY-num", origin: "Colombia & Ecuador", type: "bloom", cost: 30, tip: "Glossy heart-shaped tropical blooms." },
+      { name: "Azalea", scientific: "Rhododendron indicum", phonetic: "roh-doh-DEN-dron IN-dih-kum", origin: "East Asia", type: "bloom", cost: 25, tip: "Abundant spring garden blossoms." },
+      { name: "Bamboo", scientific: "Bambusoideae", phonetic: "bam-boo-SOY-dee-ee", origin: "East & Southeast Asia", type: "palm", cost: 25, tip: "Tall jointed stalks and graceful foliage." },
+      { name: "Baobab Tree", scientific: "Adansonia digitata", phonetic: "ad-an-SOH-nee-uh dij-ih-TAH-tuh", origin: "Madagascar & Mainland Africa", type: "sakura", cost: 40, tip: "Broad trunk and spreading upper branches." },
+      { name: "Bird of Paradise", scientific: "Strelitzia reginae", phonetic: "streh-LIT-zee-uh reh-JY-nee", origin: "South Africa", type: "bloom", cost: 35, tip: "Striking orange and blue crest blooms." },
+      { name: "Bluebell", scientific: "Hyacinthoides non-scripta", phonetic: "hy-uh-sin-THOY-deez non-SKRIP-tuh", origin: "United Kingdom & Western Europe", type: "spike", cost: 20, tip: "Nodding violet-blue spring flowers." },
+      { name: "Bougainvillea", scientific: "Bougainvillea glabra", phonetic: "boo-gin-VIL-ee-uh GLAY-bruh", origin: "South America & Tropical Gardens", type: "sakura", cost: 25, tip: "Vibrant garden vine blossoms." },
+      { name: "Camellia", scientific: "Camellia japonica", phonetic: "kuh-MEEL-yuh juh-PON-ih-kuh", origin: "Japan, China & Korea", type: "bloom", cost: 30, tip: "Neat rose-like petals and dark glossy leaves." },
+      { name: "Carnation", scientific: "Dianthus caryophyllus", phonetic: "dy-AN-thus kar-ee-oh-FIL-us", origin: "Mediterranean Region", type: "bloom", cost: 20, tip: "Ruffled petals with sweet spice." },
+      { name: "Chrysanthemum", scientific: "Chrysanthemum morifolium", phonetic: "krih-SAN-thuh-mum mor-ih-FOH-lee-um", origin: "China & Japan", type: "sunflower", cost: 25, tip: "Lush layered autumn petals." },
+      { name: "Coconut Palm", scientific: "Cocos nucifera", phonetic: "KOH-kos noo-SIF-er-uh", origin: "Tropical Coasts & Philippines", type: "palm", cost: 35, tip: "Coastal palm with arching crown." },
+      { name: "Coffee Plant", scientific: "Coffea arabica", phonetic: "koh-FEE-uh uh-RAB-ih-kuh", origin: "Ethiopia & Tropical Highlands", type: "sakura", cost: 30, tip: "Shiny leaves and bright berries." },
+      { name: "Cosmos Flower", scientific: "Cosmos bipinnatus", phonetic: "KOZ-mos by-pin-AY-tus", origin: "Mexico & Americas", type: "bloom", cost: 20, tip: "Delicate petals swaying in the breeze." },
+      { name: "Daffodil", scientific: "Narcissus pseudonarcissus", phonetic: "nar-SIS-us soo-doh-nar-SIS-us", origin: "Europe & North Africa", type: "sunflower", cost: 20, tip: "Sunny yellow spring trumpet bloom." },
+      { name: "Dahlia", scientific: "Dahlia pinnata", phonetic: "DAHL-yuh pin-AY-tuh", origin: "Mexico (National Flower)", type: "sunflower", cost: 30, tip: "Symmetrical layered garden flower." },
+      { name: "Daisy", scientific: "Bellis perennis", phonetic: "BEL-is per-EN-is", origin: "Europe & Temperate Meadows", type: "sunflower", cost: 15, tip: "White petals around a golden disk." },
+      { name: "Edelweiss", scientific: "Leontopodium nivale", phonetic: "lee-on-toh-POH-dee-um nih-VAH-lee", origin: "Switzerland & Austria (Alps)", type: "bloom", cost: 35, tip: "Velvety star-shaped mountain flower." },
+      { name: "Eucalyptus", scientific: "Eucalyptus globulus", phonetic: "yoo-kuh-LIP-tus GLOB-yoo-lus", origin: "Australia", type: "sakura", cost: 30, tip: "Fresh aromatic leaves and tall crown." },
+      { name: "Fern", scientific: "Polypodiopsida", phonetic: "pol-ee-poh-dee-OP-sih-duh", origin: "Shaded Forests Worldwide", type: "palm", cost: 20, tip: "Feathery fronds in a cool garden corner." },
+      { name: "Forget-Me-Not", scientific: "Myosotis sylvatica", phonetic: "my-oh-SOH-tis sil-VAT-ih-kuh", origin: "Europe & Cool Woodlands", type: "bloom", cost: 20, tip: "Tiny sky-blue flowers with yellow eyes." },
+      { name: "Foxglove", scientific: "Digitalis purpurea", phonetic: "dij-ih-TAL-is per-PER-ee-uh", origin: "Europe", type: "spike", cost: 25, tip: "Tall bell-shaped cottage garden spikes." },
+      { name: "Gardenia", scientific: "Gardenia jasminoides", phonetic: "gar-DEEN-yuh jaz-mih-NOY-deez", origin: "East & South Asia", type: "bloom", cost: 30, tip: "Creamy white petals with rich aroma." },
+      { name: "Geranium", scientific: "Pelargonium graveolens", phonetic: "pel-ar-GOH-nee-um gray-vee-OH-lenz", origin: "South Africa", type: "bloom", cost: 20, tip: "Cheerful clusters in sunny window boxes." },
+      { name: "Gladiolus", scientific: "Gladiolus communis", phonetic: "glad-ee-OH-lus kuh-MYOO-nis", origin: "Mediterranean & South Africa", type: "spike", cost: 25, tip: "Tall upright flower spikes." },
+      { name: "Golden Poppy", scientific: "Eschscholzia californica", phonetic: "eh-SHOLT-see-uh kal-ih-FOR-nih-kuh", origin: "California, USA", type: "bloom", cost: 25, tip: "Satin-smooth golden orange petals." },
+      { name: "Hibiscus", scientific: "Hibiscus rosa-sinensis", phonetic: "hy-BIS-kus ROH-zuh sy-NEN-sis", origin: "Malaysia & Hawaii", type: "bloom", cost: 30, tip: "Broad tropical petals with long center." },
+      { name: "Hydrangea", scientific: "Hydrangea macrophylla", phonetic: "hy-DRAYN-juh mak-roh-FIL-uh", origin: "Japan & East Asia", type: "bloom", cost: 30, tip: "Full mophead garden clusters." },
+      { name: "Iris", scientific: "Iris germanica", phonetic: "EYE-ris jer-MAN-ih-kuh", origin: "Europe & Mediterranean", type: "bloom", cost: 25, tip: "Graceful arched and upright petals." },
+      { name: "Jade Plant", scientific: "Crassula ovata", phonetic: "KRAS-yoo-luh oh-VAH-tuh", origin: "South Africa", type: "succulent", cost: 20, tip: "Sturdy branching trunk and glossy leaves." },
+      { name: "Jasmine", scientific: "Jasminum officinale", phonetic: "jaz-MY-num oh-fis-ih-NAH-lee", origin: "South & Central Asia", type: "bloom", cost: 25, tip: "Fragrant white star-shaped blossoms." },
+      { name: "Lavender", scientific: "Lavandula angustifolia", phonetic: "lav-AN-dyoo-luh an-gus-tih-FOH-lee-uh", origin: "Mediterranean Hills", type: "spike", cost: 25, tip: "Calming purple garden spikes." },
+      { name: "Lilac", scientific: "Syringa vulgaris", phonetic: "sih-RING-guh vul-GAIR-is", origin: "Balkans & Eastern Europe", type: "sakura", cost: 25, tip: "Sweet-scented spring blossom clusters." },
+      { name: "Lily of the Valley", scientific: "Convallaria majalis", phonetic: "kon-vuh-LAIR-ee-uh muh-JAY-lis", origin: "Europe & Northern Asia", type: "spike", cost: 25, tip: "Delicate white bells along a curved stem." },
+      { name: "Lotus Flower", scientific: "Nelumbo nucifera", phonetic: "neh-LUM-boh noo-SIF-er-uh", origin: "India & Vietnam", type: "bloom", cost: 35, tip: "Layered petals rising above calm water." },
+      { name: "Magnolia", scientific: "Magnolia grandiflora", phonetic: "mag-NOH-lee-uh gran-dih-FLOR-uh", origin: "Southeastern USA & East Asia", type: "sakura", cost: 35, tip: "Large creamy blooms on a strong tree." },
+      { name: "Marigold", scientific: "Tagetes erecta", phonetic: "tuh-JEE-teez ee-REK-tuh", origin: "Mexico & Central America", type: "sunflower", cost: 20, tip: "Bright gold and orange garden blooms." },
+      { name: "Narra Tree", scientific: "Pterocarpus indicus", phonetic: "ter-oh-KAR-pus IN-dih-kus", origin: "Philippines (National Tree) & SE Asia", type: "sakura", cost: 40, tip: "Spreading tree crown with warm golden blossoms." },
+      { name: "Orchid", scientific: "Phalaenopsis amabilis", phonetic: "fal-ee-NOP-sis uh-MAB-ih-lis", origin: "Southeast Asia & Tropical Forests", type: "spike", cost: 30, tip: "Elegant arching blossom spray." },
+      { name: "Peony", scientific: "Paeonia lactiflora", phonetic: "pee-OH-nee-uh lak-tih-FLOR-uh", origin: "China & Central Asia", type: "bloom", cost: 30, tip: "Lush ruffled garden blossoms." },
+      { name: "Periwinkle", scientific: "Catharanthus roseus", phonetic: "kath-uh-RAN-thus ROH-zee-us", origin: "Madagascar", type: "bloom", cost: 20, tip: "Hardy five-petal garden flowers." },
+      { name: "Rose", scientific: "Rosa rubiginosa", phonetic: "ROH-zuh roo-bij-ih-NOH-suh", origin: "Temperate Regions Worldwide", type: "bloom", cost: 25, tip: "Layered petals and classic garden beauty." },
+      { name: "Saguaro Cactus", scientific: "Carnegiea gigantea", phonetic: "kar-NEG-ee-uh jy-GAN-tee-uh", origin: "Arizona, USA & Sonora, Mexico", type: "succulent", cost: 35, tip: "Desert column with upward arms." },
+      { name: "Sakura Cherry Blossom", scientific: "Prunus serrulata", phonetic: "PROO-nus ser-oo-LAH-tuh", origin: "Japan & Spring Gardens", type: "sakura", cost: 35, tip: "Curved dark wood branches covered in soft pink cherry blossom clusters." },
+      { name: "Sampaguita", scientific: "Jasminum sambac", phonetic: "JAZ-mih-num SAM-bak", origin: "Philippines (National Flower)", type: "bloom", cost: 25, tip: "Sweet-scented white star flower." },
+      { name: "Sunflower", scientific: "Helianthus annuus", phonetic: "hee-lee-AN-thus AN-yoo-us", origin: "Kansas, USA & Ukraine", type: "sunflower", cost: 25, tip: "Golden petals framing a rich seed center." },
+      { name: "Talisay Tree", scientific: "Terminalia catappa", phonetic: "ter-mih-NAY-lee-uh kuh-TAP-uh", origin: "Philippines & Tropical Coasts", type: "sakura", cost: 30, tip: "Broad spreading shade tree in warm gardens." },
+      { name: "Texas Bluebonnet", scientific: "Lupinus texensis", phonetic: "loo-PY-nus tek-SEN-sis", origin: "Texas, USA", type: "spike", cost: 25, tip: "Blue spring meadow flower spikes." },
+      { name: "Tulip", scientific: "Tulipa gesneriana", phonetic: "TOO-lih-puh jez-neer-ee-AY-nuh", origin: "Central Asia & Netherlands", type: "bloom", cost: 25, tip: "Smooth cup-shaped garden bloom." }
+    ].sort((a, b) => a.name.localeCompare(b.name));
 
     const TRIVIA_CARDS = [
-      { title: "Sunflowers & Light", body: "Young sunflowers turn toward the sun during the day to soak up extra light." },
-      { title: "Bamboo Speed", body: "Bamboo is actually a type of grass, and some kinds grow very fast." },
-      { title: "Trees Sharing Food", body: "Underground fungi connect tree roots so they can share water and nutrients." },
-      { title: "Cactus Spines", body: "Cactus spines help protect stored water and give a little shade from harsh sun." },
-      { title: "Traveling Seeds", body: "Wind, flowing water, and animals help carry seeds to new places to grow." },
-      { title: "Autumn Leaf Drop", body: "Some trees shed leaves in cooler weather so they lose less water." },
-      { title: "Flower Colors & Bees", body: "Bright petals and sweet scents help bees spot flowers easily." },
-      { title: "Roots Need Air Too", body: "Soil needs tiny air pockets—too much water can crowd out roots." },
-      { title: "Climbing Vines", body: "Vines climb up trees or fences to reach sunlight higher up." },
-      { title: "Lunchbox Inside a Seed", body: "Every seed holds a tiny starter plant plus food to help it sprout." }
+      {
+        title: "Sakura Cherry Blossom — Pink Spring Canopy",
+        scientific: "Prunus serrulata",
+        phonetic: "PROO-nus ser-oo-LAH-tuh",
+        origin: "Japan & Spring Gardens",
+        story: "Cherry blossom trees are famous for their curved dark branches and clouds of soft pink and white blossoms in spring gardens.",
+        tip: "Say 'PROO-nus ser-oo-LAH-tuh' smoothly.",
+        note: "Blossom clusters bloom along slender twigs above lush green leaves."
+      },
+      {
+        title: "Talisay Tree — Warm Tropical Shade",
+        scientific: "Terminalia catappa",
+        phonetic: "ter-mih-NAY-lee-uh kuh-TAP-uh",
+        origin: "Philippines & Tropical Coasts",
+        story: "Talisay trees bring cool shade to warm sunny gardens and coastal paths.",
+        tip: "Say 'ter-mih-NAY-lee-uh kuh-TAP-uh'.",
+        note: "Available in the plant directory and seed shop."
+      },
+      {
+        title: "Sampaguita — Fragrant Evening Star",
+        scientific: "Jasminum sambac",
+        phonetic: "JAZ-mih-num SAM-bak",
+        origin: "Philippines (National Flower)",
+        story: "Sampaguita opens with a gentle, sweet scent that fills evening gardens.",
+        tip: "Stress 'JAZ' and 'SAM': JAZ-mih-num SAM-bak.",
+        note: "Delicate white petals shine brightly at dusk."
+      },
+      {
+        title: "Sunflower — Sunny Garden Favorite",
+        scientific: "Helianthus annuus",
+        phonetic: "hee-lee-AN-thus AN-yoo-us",
+        origin: "Kansas, USA & Ukraine",
+        story: "Sunflowers thrive in bright garden sunlight with warm golden petals.",
+        tip: "Say 'hee-lee-AN-thus AN-yoo-us'.",
+        note: "Bees love visiting open sunflower centers."
+      },
+      {
+        title: "Lotus Flower — Calm Garden Pond",
+        scientific: "Nelumbo nucifera",
+        phonetic: "neh-LUM-boh noo-SIF-er-uh",
+        origin: "India & Vietnam",
+        story: "Lotus blossoms open gracefully above calm water in garden ponds.",
+        tip: "Say 'neh-LUM-boh noo-SIF-er-uh'.",
+        note: "Smooth leaves keep water droplets clean and round."
+      },
+      {
+        title: "Lavender — Fragrant Garden Spikes",
+        scientific: "Lavandula angustifolia",
+        phonetic: "lav-AN-dyoo-luh an-gus-tih-FOH-lee-uh",
+        origin: "Mediterranean Hills",
+        story: "Lavender brings soft violet spikes and a soothing fragrance to sunny borders.",
+        tip: "Stress 'AN' in lav-AN-dyoo-luh.",
+        note: "Pairs nicely with garden stepping stones and sunlight."
+      }
     ];
 
-    const MAIN_QUESTIONS = [
-      { q: "Why do young sunflowers turn toward the sun?", opts: ["To catch more sunlight", "To stay cool in shade", "To block wind", "To drop seeds"], ans: 0, tip: "More sunlight helps the plant make food." },
-      { q: "What kind of plant is bamboo?", opts: ["A type of grass", "A mushroom", "A vine", "A fern"], ans: 0, tip: "Even though it grows tall, bamboo is a grass." },
-      { q: "Why do cactus plants have spines?", opts: ["To protect water and shade the stem", "To catch rain clouds", "To climb walls", "To bloom in winter"], ans: 0, tip: "Spines help protect the plant from thirsty animals and harsh sun." },
-      { q: "How do seeds spread far away from the parent plant?", opts: ["Wind, water, or animals", "By walking", "By shrinking", "By freezing"], ans: 0, tip: "Wind, water, and animals carry seeds to new spots." },
-      { q: "Why do some trees drop their leaves in autumn?", opts: ["To save water and energy in cold months", "Because leaves turn to stone", "To grow taller faster", "To attract snow"], ans: 0, tip: "Fewer leaves mean less water lost when it's cold or dry." },
-      { q: "What helps bees find flowers easily?", opts: ["Bright colors and sweet scent", "Loud noises", "Sharp thorns", "Dark shadows"], ans: 0, tip: "Colors and scent guide pollinators that help plants make seeds." },
-      { q: "What happens when a plant gets too much water?", opts: ["Roots can rot from too little air", "It turns into a tree", "It stops needing light", "Its leaves turn to gold"], ans: 0, tip: "Roots still need tiny air pockets in the soil to stay healthy." },
-      { q: "Why do vines climb up trees or fences?", opts: ["To reach sunlight higher up", "To hide from rain", "To cool their roots", "To stop growing"], ans: 0, tip: "Climbing lets thin stems reach bright light easily." },
-      { q: "What do plants store inside seeds?", opts: ["A tiny plant and food to start", "Extra soil", "Rainwater drops", "Green paint"], ans: 0, tip: "A seed holds a baby plant plus stored energy to sprout." },
-      { q: "Why are houseplants often placed near a window?", opts: ["To get steady natural light", "To stay in the dark", "To blow in the wind", "To dry out fast"], ans: 0, tip: "Natural light near a window keeps indoor plants healthy." }
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Which part of a plant anchors it in the soil and absorbs water and minerals?",
+        opts: ["Roots", "Petals", "Buds", "Pollen"],
+        ans: 0,
+        explain: "Roots anchor the plant in the soil and take in water and nutrients needed for growth."
+      },
+      {
+        q: "Which green pigment in leaves captures sunlight to help plants make food?",
+        opts: ["Chlorophyll", "Bark", "Nectar", "Thorn"],
+        ans: 0,
+        explain: "Chlorophyll gives leaves their green color and helps capture sunlight for photosynthesis."
+      },
+      {
+        q: "Which spring tree is famous for curved branches and soft pink blossoms?",
+        opts: ["Sakura Cherry Blossom", "Saguaro Cactus", "Edelweiss", "Daffodil"],
+        ans: 0,
+        explain: "Sakura cherry blossom trees are beloved for their graceful curved branches and pink flowers."
+      },
+      {
+        q: "Which plant stores soothing gel inside its thick, plump leaves?",
+        opts: ["Aloe Vera", "Bluebell", "Fern", "Cosmos Flower"],
+        ans: 0,
+        explain: "Aloe vera is a succulent with thick leaves that hold soothing gel."
+      },
+      {
+        q: "Which desert plant has a tall column shape and upward-reaching arms?",
+        opts: ["Saguaro Cactus", "Lily of the Valley", "Forget-Me-Not", "Peony"],
+        ans: 0,
+        explain: "Saguaro cacti grow tall in arid deserts and store water in their thick stems."
+      },
+      {
+        q: "Which plant is known for feathery fronds that thrive in shaded garden spots?",
+        opts: ["Fern", "Sunflower", "Marigold", "Tulip"],
+        ans: 0,
+        explain: "Ferns produce feathery fronds rather than flowers or seeds."
+      },
+      {
+        q: "Which garden flower has bright golden-yellow petals around a seed center?",
+        opts: ["Sunflower", "Bluebell", "Lilac", "Orchid"],
+        ans: 0,
+        explain: "Sunflowers are famous for their large sunny heads and golden petals."
+      },
+      {
+        q: "Which plant grows nodding violet-blue bell-shaped flowers in spring?",
+        opts: ["Bluebell", "Coconut Palm", "Baobab Tree", "Jade Plant"],
+        ans: 0,
+        explain: "Bluebells form graceful arching stems with nodding bell-like blossoms."
+      },
+      {
+        q: "Which tropical tree is the national tree of the Philippines?",
+        opts: ["Narra Tree", "Edelweiss", "Daffodil", "Foxglove"],
+        ans: 0,
+        explain: "The Narra tree is a spreading tropical hardwood tree and the national tree of the Philippines."
+      },
+      {
+        q: "Which fragrant white flower is the national flower of the Philippines?",
+        opts: ["Sampaguita", "Saguaro Cactus", "Golden Poppy", "Hibiscus"],
+        ans: 0,
+        explain: "Sampaguita is a sweet-scented white blossom cherished in the Philippines."
+      },
+      {
+        q: "Which aquatic flower opens its layered petals above calm water?",
+        opts: ["Lotus Flower", "Saguaro Cactus", "Lavender", "Rose"],
+        ans: 0,
+        explain: "Lotus flowers rise on stems above ponds and calm waters."
+      },
+      {
+        q: "Which herb is known for purple flower spikes and a calming scent?",
+        opts: ["Lavender", "Fern", "Coconut Palm", "Anthurium"],
+        ans: 0,
+        explain: "Lavender grows upright spikes of purple blossoms with a soothing aroma."
+      },
+      {
+        q: "What do flower buds do as a plant matures before full bloom?",
+        opts: ["They swell and open into blossoms", "They turn into soil stones", "They lose all their leaves", "They sink underground"],
+        ans: 0,
+        explain: "Flower buds protect developing petals and open into blossoms as the plant matures."
+      },
+      {
+        q: "Which coastal tree has tall arching fronds and grows along tropical beaches?",
+        opts: ["Coconut Palm", "Edelweiss", "Forget-Me-Not", "Iris"],
+        ans: 0,
+        explain: "Coconut palms thrive along warm tropical coasts with tall trunks and arching fronds."
+      },
+      {
+        q: "Which part of a flowering plant attracts pollinators like bees and butterflies?",
+        opts: ["Colorful petals and sweet scent", "Dry tree bark", "Deep underground roots", "Soil pebbles"],
+        ans: 0,
+        explain: "Bright petals and fragrance help flowers attract pollinators."
+      },
+      {
+        q: "Which alpine flower is known as a velvety star-shaped mountain bloom?",
+        opts: ["Edelweiss", "Coconut Palm", "Lotus Flower", "Hibiscus"],
+        ans: 0,
+        explain: "Edelweiss grows in high mountain regions and has soft, woolly petals."
+      },
+      {
+        q: "Which tropical shade tree is included in our 50 plant directory?",
+        opts: ["Talisay Tree", "Edelweiss", "Foxglove", "Bluebell"],
+        ans: 0,
+        explain: "Talisay Tree is a broad spreading shade tree featured in the plant directory."
+      },
+      {
+        q: "Which garden plant grows tall spikes of bell-shaped cottage flowers?",
+        opts: ["Foxglove", "Lotus Flower", "Aloe Vera", "Jade Plant"],
+        ans: 0,
+        explain: "Foxglove produces tall upright flower spikes lined with bell-like blooms."
+      },
+      {
+        q: "What does a seed need to sprout and grow into a healthy seedling?",
+        opts: ["Water, warmth, and suitable soil", "Plastic, metal, and paint", "Darkness forever and no water", "Saltwater and ice"],
+        ans: 0,
+        explain: "Seeds germinate and grow when given moisture, warmth, and nutrients."
+      },
+      {
+        q: "Which succulent has a sturdy branching trunk and thick, glossy green leaves?",
+        opts: ["Jade Plant", "Cosmos Flower", "Daffodil", "Fern"],
+        ans: 0,
+        explain: "Jade plants are popular succulents with thick, fleshy leaves and woody stems."
+      }
     ];
 
-    const BACKUP_QUESTIONS = [
-      { q: "Backup: Which plant famously closes on insects?", opts: ["Venus flytrap", "Pine tree", "Rose bush", "Oak tree"], ans: 0, tip: "Venus flytraps snap shut when triggered." },
-      { q: "Backup: What do roots look for underground?", opts: ["Water and nutrients", "Sunlight", "Wind", "Pollen"], ans: 0, tip: "Roots grow down toward moisture and minerals." },
-      { q: "Backup: What makes leaves look green?", opts: ["Chlorophyll", "Pollen", "Nectar", "Bark"], ans: 0, tip: "Chlorophyll is the green pigment in leaves." },
-      { q: "Backup: Where do new leaves grow from?", opts: ["Buds and growing tips", "Old fallen bark", "Rocks", "Dry sand"], ans: 0, tip: "New shoots and leaves push out from buds and tips." },
-      { q: "Backup: What helps a seedling grow strong?", opts: ["Light, water, and good soil", "Saltwater", "Darkness", "No water"], ans: 0, tip: "Balanced light, water, and soil help plants grow steadily." }
+    const SUPPLIES = [
+      { id: "soil", name: "Rich Garden Soil", icon: "🪨", cost: 15, desc: "Adds 1 Soil to grow your plant to the next stage." },
+      { id: "water", name: "Garden Watering Can", icon: "💧", cost: 15, desc: "Adds 1 Water to grow your plant to the next stage." },
+      { id: "sun", name: "Warm Garden Sun", icon: "☀️", cost: 20, desc: "Adds 1 Sun to bring full blossoms & growth." }
     ];
 
-    let chosenPlant = PLANTS[0];
-    let triviaIdx = 0;
-    let queue = [];
-    let backups = [];
-    let usedBackups = 0;
-    let idx = 0;
-    let score = 0;
-    let growth = 0;
-    let locked = false;
+    const STAGE_LABELS = [
+      "Stage 1/8 • Dormant Seed & Root",
+      "Stage 2/8 • Germinating Sprout",
+      "Stage 3/8 • Veined Seedling Leaves",
+      "Stage 4/8 • Woody Trunk & Limbs",
+      "Stage 5/8 • Branching & Foliage",
+      "Stage 6/8 • Forming Flower Buds",
+      "Stage 7/8 • Opening Blossoms",
+      "Stage 8/8 • Full Botanical Bloom"
+    ];
 
-    function shuffleList(list) {
-      const copy = [...list];
+    function getPlantPalette(plant) {
+      const n = plant.name.toLowerCase();
+      if (n.includes("aloe")) {
+        return { petalOuter: "#fb923c", petalInner: "#ea580c", center: "#fde047", stamen: "#fef08a", leaf: "#2e7d32", leafLight: "#66bb6a" };
+      }
+      if (n.includes("cactus") || n.includes("jade")) {
+        return { petalOuter: "#f43f5e", petalInner: "#be123c", center: "#fde047", stamen: "#fef08a", leaf: "#2e7d32", leafLight: "#66bb6a" };
+      }
+      if (n.includes("sunflower") || n.includes("marigold") || n.includes("daffodil") || n.includes("narra") || n.includes("golden")) {
+        return { petalOuter: "#facc15", petalInner: "#f59e0b", center: "#451a03", stamen: "#fef08a", leaf: "#2e7d32", leafLight: "#81c784" };
+      }
+      if (n.includes("lavender") || n.includes("bluebell") || n.includes("lilac") || n.includes("iris") || n.includes("violet") || n.includes("bluebonnet") || n.includes("forget")) {
+        return { petalOuter: "#a78bfa", petalInner: "#7c3aed", center: "#fef08a", stamen: "#ede9fe", leaf: "#2e7d32", leafLight: "#81c784" };
+      }
+      if (n.includes("sampaguita") || n.includes("jasmine") || n.includes("daisy") || n.includes("lily") || n.includes("gardenia") || n.includes("edelweiss") || n.includes("magnolia")) {
+        return { petalOuter: "#ffffff", petalInner: "#e2e8f0", center: "#eab308", stamen: "#fef9c3", leaf: "#2e7d32", leafLight: "#81c784" };
+      }
+      if (n.includes("hibiscus") || n.includes("rose") || n.includes("anthurium") || n.includes("bougainvillea") || n.includes("carnation") || n.includes("tulip") || n.includes("bird") || n.includes("dahlia") || n.includes("peony") || n.includes("camellia") || n.includes("azalea") || n.includes("geranium")) {
+        return { petalOuter: "#fb7185", petalInner: "#e11d48", center: "#fde047", stamen: "#fecdd3", leaf: "#2e7d32", leafLight: "#81c784" };
+      }
+      if (n.includes("lotus") || n.includes("hydrangea") || n.includes("periwinkle") || n.includes("cosmos") || n.includes("orchid")) {
+        return { petalOuter: "#f472b6", petalInner: "#db2777", center: "#fde047", stamen: "#fbcfe8", leaf: "#2e7d32", leafLight: "#81c784" };
+      }
+      return { petalOuter: "#fbcfe8", petalInner: "#f472b6", center: "#be185d", stamen: "#fef08a", leaf: "#2e7d32", leafLight: "#81c784" };
+    }
+
+    function svgBlossom(cx, cy, r, pal, rot = 0) {
+      let petals = "";
+      for (let i = 0; i < 5; i++) {
+        const deg = rot + i * 72;
+        petals += `
+          <g transform="translate(${cx},${cy}) rotate(${deg})">
+            <path d="M0,0 C-${r * 0.55},-${r * 0.45} -${r * 0.48},-${r * 1.18} 0,-${r * 1.25} C${r * 0.48},-${r * 1.18} ${r * 0.55},-${r * 0.45} 0,0 Z"
+                  fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.65" />
+            <path d="M0,-${r * 0.15} L0,-${r * 0.72}" stroke="${pal.petalInner}" stroke-width="0.55" opacity="0.65" />
+          </g>
+        `;
+      }
+      return `
+        <g>
+          ${petals}
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.28}" fill="${pal.center}" />
+          <circle cx="${cx - r * 0.14}" cy="${cy - r * 0.12}" r="${r * 0.08}" fill="${pal.stamen}" />
+          <circle cx="${cx + r * 0.15}" cy="${cy - r * 0.08}" r="${r * 0.08}" fill="${pal.stamen}" />
+          <circle cx="${cx}" cy="${cy + r * 0.16}" r="${r * 0.08}" fill="${pal.stamen}" />
+        </g>
+      `;
+    }
+
+    function svgSunflowerHead(cx, cy, r, pal) {
+      let rays = "";
+      for (let i = 0; i < 16; i++) {
+        const deg = i * 22.5;
+        rays += `
+          <g transform="translate(${cx},${cy}) rotate(${deg})">
+            <ellipse cx="0" cy="-${r * 0.85}" rx="${r * 0.16}" ry="${r * 0.52}" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.5" />
+          </g>
+        `;
+      }
+      return `
+        <g>
+          ${rays}
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.48}" fill="${pal.center}" stroke="#291202" stroke-width="1" />
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.34}" fill="none" stroke="${pal.petalInner}" stroke-width="0.7" stroke-dasharray="1.5 2" />
+        </g>
+      `;
+    }
+
+    function svgLeaf(cx, cy, rx, ry, angle, fill = "#2e7d32", vein = "#81c784") {
+      return `
+        <g transform="translate(${cx},${cy}) rotate(${angle})">
+          <path d="M-${rx},0 C-${rx * 0.45},-${ry} ${rx * 0.45},-${ry} ${rx},0 C${rx * 0.45},${ry} -${rx * 0.45},${ry} -${rx},0 Z"
+                fill="${fill}" stroke="#1b4332" stroke-width="0.7" />
+          <path d="M-${rx * 0.85},0 L${rx * 0.85},0 M-${rx * 0.3},0 L0,-${ry * 0.45} M-${rx * 0.3},0 L0,${ry * 0.45} M${rx * 0.2},0 L${rx * 0.45},-${ry * 0.38} M${rx * 0.2},0 L${rx * 0.45},${ry * 0.38}"
+                stroke="${vein}" stroke-width="0.65" fill="none" opacity="0.75" />
+        </g>
+      `;
+    }
+
+    function svgWoodyTreeFrame(scale = 1, isBaobab = false) {
+      if (isBaobab) {
+        return `
+          <g transform="translate(150,188) scale(${scale}) translate(-150,-188)">
+            <path d="M126,188 C128,155 132,120 136,92 L164,92 C168,120 172,155 174,188 Z" fill="#6d4c41" stroke="#3e2723" stroke-width="1" />
+            <path d="M136,95 C118,84 102,78 86,82 C104,84 120,90 136,102 Z" fill="#6d4c41" stroke="#3e2723" stroke-width="0.8" />
+            <path d="M164,95 C182,84 198,78 214,82 C196,84 180,90 164,102 Z" fill="#6d4c41" stroke="#3e2723" stroke-width="0.8" />
+            <path d="M145,92 L138,70 L144,70 L150,92 Z M155,92 L162,70 L156,70 L150,92 Z" fill="#6d4c41" />
+          </g>
+        `;
+      }
+      return `
+        <g transform="translate(150,188) scale(${scale}) translate(-150,-188)">
+          <path d="M136,188 C142,175 144,155 144,132 C144,112 146,96 148,82 L153,82 C155,96 156,112 157,132 C158,155 160,175 166,188 Z"
+                fill="#4a2c18" stroke="#2c180c" stroke-width="0.9" />
+          <path d="M147,182 Q149,154 148,125 M153,180 Q151,148 152,115 M150,165 L150,95"
+                stroke="#2c180c" stroke-width="0.8" fill="none" opacity="0.65" />
+          <path d="M145,134 C128,124 108,116 84,120 C108,121 126,129 145,141 Z"
+                fill="#4a2c18" stroke="#2c180c" stroke-width="0.8" />
+          <path d="M155,124 C174,112 194,104 218,108 C194,110 175,118 156,131 Z"
+                fill="#4a2c18" stroke="#2c180c" stroke-width="0.8" />
+          <path d="M147,104 C132,88 116,76 98,74 C115,80 130,92 147,110 Z"
+                fill="#4a2c18" stroke="#2c180c" stroke-width="0.75" />
+          <path d="M153,98 C168,82 184,70 202,68 C185,74 170,86 153,104 Z"
+                fill="#4a2c18" stroke="#2c180c" stroke-width="0.75" />
+          <path d="M149,84 Q150,66 146,54 M151,84 Q156,68 162,58"
+                stroke="#4a2c18" stroke-width="2.4" stroke-linecap="round" fill="none" />
+        </g>
+      `;
+    }
+
+    function renderSucculentStage(plant, stage, pal) {
+      const n = plant.name.toLowerCase();
+      if (n.includes("cactus")) {
+        if (stage === 2) {
+          return `<rect x="143" y="148" width="14" height="40" rx="7" fill="#2e7d32" stroke="#1b4332" stroke-width="1" />`;
+        }
+        if (stage === 3) {
+          return `<rect x="141" y="130" width="18" height="58" rx="9" fill="#2e7d32" stroke="#1b4332" stroke-width="1" />
+                  <path d="M147,134 L147,185 M153,134 L153,185" stroke="#66bb6a" stroke-width="0.8" />`;
+        }
+        const h = stage >= 6 ? 88 : 74;
+        const topY = 188 - h;
+        let cactus = `
+          <rect x="139" y="${topY}" width="22" height="${h}" rx="11" fill="#2e7d32" stroke="#1b4332" stroke-width="1.1" />
+          <path d="M145,${topY + 5} L145,185 M150,${topY + 3} L150,185 M155,${topY + 5} L155,185" stroke="#66bb6a" stroke-width="0.9" />
+          <path d="M139,148 L122,148 Q116,148 116,140 L116,122 Q116,115 123,115 Q130,115 130,122 L130,136 L139,136 Z" fill="#388e3c" stroke="#1b4332" stroke-width="1" />
+          <path d="M161,138 L178,138 Q184,138 184,130 L184,112 Q184,105 177,105 Q170,105 170,112 L170,126 L161,126 Z" fill="#388e3c" stroke="#1b4332" stroke-width="1" />
+        `;
+        if (stage >= 5) {
+          cactus += `<circle cx="150" cy="${topY - 2}" r="4.5" fill="${pal.petalInner}" />
+                     <circle cx="123" cy="113" r="3.8" fill="${pal.petalInner}" />`;
+        }
+        if (stage >= 6) {
+          cactus += svgBlossom(150, topY - 3, stage === 7 ? 8.5 : 6.5, pal, 0) +
+                    svgBlossom(123, 112, stage === 7 ? 7 : 5.5, pal, 15) +
+                    (stage === 7 ? svgBlossom(177, 102, 7, pal, 30) : "");
+        }
+        return cactus;
+      }
+
+      if (n.includes("jade")) {
+        const s = 0.72 + stage * 0.05;
+        let jade = `
+          <g transform="translate(150,188) scale(${s}) translate(-150,-188)">
+            <path d="M144,188 L146,136 L154,136 L156,188 Z" fill="#6d4c41" stroke="#3e2723" stroke-width="0.9" />
+            <path d="M147,154 L124,132 L128,128 L148,148 Z" fill="#6d4c41" />
+            <path d="M153,150 L176,128 L172,124 L152,144 Z" fill="#6d4c41" />
+            ${svgLeaf(120, 128, 13, 8, -25, "#2e7d32", "#a5d6a7")}
+            ${svgLeaf(132, 120, 12, 7.5, 15, "#43a047", "#c8e6c9")}
+            ${svgLeaf(180, 124, 13, 8, 25, "#2e7d32", "#a5d6a7")}
+            ${svgLeaf(168, 116, 12, 7.5, -15, "#43a047", "#c8e6c9")}
+            ${svgLeaf(142, 132, 13, 8, -18, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(158, 132, 13, 8, 18, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(150, 118, 14, 8.5, 0, "#4caf50", "#c8e6c9")}
+          </g>
+        `;
+        if (stage >= 6) {
+          jade += svgBlossom(122, 116, 6, pal, 0) + svgBlossom(178, 112, 6, pal, 20) + svgBlossom(150, 104, 7, pal, 10);
+        }
+        return jade;
+      }
+
+      const scale = 0.62 + stage * 0.07;
+      let aloe = `
+        <g transform="translate(150,188) scale(${scale}) translate(-150,-188)">
+          <path d="M146,187 Q114,174 92,150 Q118,162 148,181 Z" fill="#1b5e20" stroke="#0d3311" stroke-width="0.9" />
+          <path d="M154,187 Q186,174 208,150 Q182,162 152,181 Z" fill="#1b5e20" stroke="#0d3311" stroke-width="0.9" />
+          <path d="M145,187 Q122,156 112,124 Q132,148 149,181 Z" fill="#2e7d32" stroke="#1b4332" stroke-width="0.9" />
+          <path d="M155,187 Q178,156 188,124 Q168,148 151,181 Z" fill="#2e7d32" stroke="#1b4332" stroke-width="0.9" />
+          <path d="M146,187 Q134,146 132,108 Q144,142 150,182 Z" fill="#43a047" stroke="#1b4332" stroke-width="0.9" />
+          <path d="M154,187 Q166,146 168,108 Q156,142 150,182 Z" fill="#43a047" stroke="#1b4332" stroke-width="0.9" />
+          <path d="M146,187 Q147,140 150,98 Q153,140 154,187 Z" fill="#66bb6a" stroke="#1b4332" stroke-width="0.9" />
+          <g fill="#dcfce7" opacity="0.85">
+            <circle cx="106" cy="161" r="1.3" /><circle cx="118" cy="168" r="1.3" />
+            <circle cx="194" cy="161" r="1.3" /><circle cx="182" cy="168" r="1.3" />
+            <circle cx="121" cy="142" r="1.3" /><circle cx="128" cy="154" r="1.3" />
+            <circle cx="179" cy="142" r="1.3" /><circle cx="172" cy="154" r="1.3" />
+            <circle cx="137" cy="126" r="1.2" /><circle cx="163" cy="126" r="1.2" />
+            <ellipse cx="148" cy="144" rx="1.2" ry="2.2" opacity="0.55" />
+            <ellipse cx="152" cy="132" rx="1.2" ry="2.2" opacity="0.55" />
+          </g>
+        </g>
+      `;
+      if (stage === 5) {
+        aloe += `
+          <path d="M150,152 L150,76" stroke="#558b2f" stroke-width="2.6" stroke-linecap="round" />
+          <ellipse cx="146" cy="84" rx="2.5" ry="5" transform="rotate(-25 146 84)" fill="#ea580c" />
+          <ellipse cx="154" cy="80" rx="2.5" ry="5" transform="rotate(25 154 80)" fill="#fb923c" />
+          <ellipse cx="150" cy="72" rx="2.5" ry="5" fill="#fb923c" />
+        `;
+      } else if (stage >= 6) {
+        aloe += `
+          <path d="M150,150 L150,58" stroke="#558b2f" stroke-width="2.8" stroke-linecap="round" />
+          <g>
+            <path d="M150,94 L141,102 L145,105 L150,98 Z" fill="#ea580c" />
+            <path d="M150,90 L159,98 L155,101 L150,94 Z" fill="#ea580c" />
+            <path d="M150,82 L140,90 L144,93 L150,86 Z" fill="#fb923c" />
+            <path d="M150,78 L160,86 L156,89 L150,82 Z" fill="#fb923c" />
+            <path d="M150,70 L141,77 L145,80 L150,74 Z" fill="#fdba74" />
+            <path d="M150,66 L159,73 L155,76 L150,70 Z" fill="#fdba74" />
+            <ellipse cx="150" cy="58" rx="3.2" ry="6" fill="#fb923c" />
+            ${stage === 7 ? '<circle cx="136" cy="96" r="1.6" fill="#fde047" /><circle cx="164" cy="92" r="1.6" fill="#fde047" />' : ''}
+          </g>
+        `;
+      }
+      return aloe;
+    }
+
+    function renderPalmStage(plant, stage) {
+      const n = plant.name.toLowerCase();
+      if (n.includes("bamboo")) {
+        const h = 48 + stage * 13;
+        const topY = 188 - h;
+        let culms = `
+          <rect x="140" y="${topY}" width="7" height="${h}" rx="2" fill="#43a047" stroke="#1b5e20" stroke-width="0.8" />
+          <rect x="153" y="${topY + 12}" width="6.5" height="${h - 12}" rx="2" fill="#66bb6a" stroke="#1b5e20" stroke-width="0.8" />
+          <path d="M140,${topY + 24} L147,${topY + 24} M140,${topY + 48} L147,${topY + 48} M153,${topY + 34} L159.5,${topY + 34}" stroke="#1b5e20" stroke-width="1.3" />
+        `;
+        if (stage >= 3) {
+          culms += svgLeaf(127, topY + 24, 14, 3.2, -25, "#2e7d32", "#a5d6a7") +
+                   svgLeaf(172, topY + 34, 14, 3.2, 25, "#388e3c", "#a5d6a7");
+        }
+        if (stage >= 5) {
+          culms += svgLeaf(126, topY + 10, 15, 3.4, -35, "#43a047", "#c8e6c9") +
+                   svgLeaf(168, topY + 18, 15, 3.4, 20, "#2e7d32", "#81c784") +
+                   svgLeaf(132, topY + 46, 13, 3, -18, "#388e3c", "#a5d6a7");
+        }
+        return culms;
+      }
+      if (n.includes("fern")) {
+        const s = 0.65 + stage * 0.06;
+        return `
+          <g transform="translate(150,188) scale(${s}) translate(-150,-188)">
+            ${svgLeaf(116, 162, 34, 8, -22, "#1b5e20", "#81c784")}
+            ${svgLeaf(184, 162, 34, 8, 22, "#1b5e20", "#81c784")}
+            ${svgLeaf(122, 142, 32, 7.5, -45, "#2e7d32", "#a5d6a7")}
+            ${svgLeaf(178, 142, 32, 7.5, 45, "#2e7d32", "#a5d6a7")}
+            ${svgLeaf(136, 126, 28, 7, -68, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(164, 126, 28, 7, 68, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(150, 120, 26, 6.5, -90, "#4caf50", "#c8e6c9")}
+          </g>
+        `;
+      }
+      const topY = 188 - (56 + stage * 11);
+      let palm = `
+        <path d="M145,188 Q143,${(188 + topY) / 2} 148,${topY} L153,${topY} Q149,${(188 + topY) / 2} 154,188 Z" fill="#6d4c41" stroke="#3e2723" stroke-width="0.9" />
+        ${svgLeaf(116, topY + 8, 34, 7.5, -18, "#1b5e20", "#81c784")}
+        ${svgLeaf(184, topY + 8, 34, 7.5, 18, "#2e7d32", "#81c784")}
+        ${svgLeaf(122, topY - 4, 30, 7, -40, "#388e3c", "#a5d6a7")}
+        ${svgLeaf(178, topY - 4, 30, 7, 40, "#43a047", "#a5d6a7")}
+        ${svgLeaf(150, topY - 12, 26, 6.5, -90, "#4caf50", "#c8e6c9")}
+      `;
+      if (stage >= 6) {
+        palm += `<circle cx="146" cy="${topY + 6}" r="4.5" fill="#78350f" />
+                 <circle cx="154" cy="${topY + 6}" r="4.5" fill="#92400e" />
+                 <circle cx="150" cy="${topY + 11}" r="4.5" fill="#78350f" />`;
+      }
+      return palm;
+    }
+
+    function renderSunflowerStage(plant, stage, pal) {
+      const topY = 188 - (54 + stage * 11);
+      let art = `
+        <path d="M150,188 Q148,${(188 + topY) / 2} 150,${topY}" stroke="#2e7d32" stroke-width="4.5" stroke-linecap="round" fill="none" />
+        ${svgLeaf(130, 162, 18, 9, -24, "#2e7d32", "#81c784")}
+        ${svgLeaf(170, 152, 18, 9, 24, "#388e3c", "#a5d6a7")}
+        ${svgLeaf(132, 134, 16, 8, -20, "#43a047", "#a5d6a7")}
+        ${svgLeaf(168, 126, 16, 8, 20, "#4caf50", "#c8e6c9")}
+      `;
+      if (stage === 5) {
+        art += `<circle cx="150" cy="${topY}" r="9" fill="#4d7c0f" stroke="#1b4332" stroke-width="1" />
+                <circle cx="150" cy="${topY - 3}" r="5" fill="${pal.petalOuter}" />`;
+      } else if (stage >= 6) {
+        const headR = stage === 7 ? 24 : 18;
+        art += svgSunflowerHead(150, topY, headR, pal);
+        if (stage === 7) {
+          art += svgSunflowerHead(122, topY + 26, 13, pal);
+        }
+      }
+      return art;
+    }
+
+    function renderSpikeStage(plant, stage, pal) {
+      const topY = 188 - (58 + stage * 11);
+      let art = `
+        ${svgLeaf(130, 174, 20, 5.5, -28, "#2e7d32", "#81c784")}
+        ${svgLeaf(170, 174, 20, 5.5, 28, "#2e7d32", "#81c784")}
+        ${svgLeaf(138, 168, 18, 5, -52, "#388e3c", "#a5d6a7")}
+        ${svgLeaf(162, 168, 18, 5, 52, "#388e3c", "#a5d6a7")}
+        <path d="M150,188 L150,${topY}" stroke="#388e3c" stroke-width="2.8" stroke-linecap="round" />
+        <path d="M148,188 Q134,150 132,${topY + 18}" stroke="#43a047" stroke-width="2.2" fill="none" />
+        <path d="M152,188 Q166,150 168,${topY + 18}" stroke="#43a047" stroke-width="2.2" fill="none" />
+      `;
+      if (stage >= 5) {
+        const count = stage === 5 ? 3 : stage === 6 ? 5 : 7;
+        for (let i = 0; i < count; i++) {
+          const y = topY + 6 + i * 8;
+          const r = stage === 5 ? 3.2 : 4.6;
+          art += `<circle cx="145" cy="${y}" r="${r}" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.6" />
+                  <circle cx="155" cy="${y - 2}" r="${r}" fill="${pal.petalInner}" />`;
+          if (stage >= 6 && i < count - 1) {
+            art += `<circle cx="132" cy="${y + 16}" r="${r * 0.85}" fill="${pal.petalOuter}" />
+                    <circle cx="168" cy="${y + 16}" r="${r * 0.85}" fill="${pal.petalOuter}" />`;
+          }
+        }
+      }
+      return art;
+    }
+
+    function renderHerbaceousBloomStage(plant, stage, pal) {
+      const topY = 188 - (50 + stage * 10);
+      let art = `
+        <path d="M150,188 L150,${topY}" stroke="#2e7d32" stroke-width="3.8" stroke-linecap="round" />
+        <path d="M150,168 Q126,146 116,${topY + 22}" stroke="#388e3c" stroke-width="2.8" fill="none" />
+        <path d="M150,164 Q174,144 184,${topY + 22}" stroke="#388e3c" stroke-width="2.8" fill="none" />
+        ${svgLeaf(126, 168, 18, 8.5, -24, "#1b5e20", "#81c784")}
+        ${svgLeaf(174, 168, 18, 8.5, 24, "#1b5e20", "#81c784")}
+        ${svgLeaf(122, 142, 16, 7.5, -28, "#2e7d32", "#81c784")}
+        ${svgLeaf(178, 142, 16, 7.5, 28, "#2e7d32", "#81c784")}
+        ${svgLeaf(138, 126, 15, 7, -18, "#43a047", "#a5d6a7")}
+        ${svgLeaf(162, 126, 15, 7, 18, "#43a047", "#a5d6a7")}
+      `;
+      if (stage === 5) {
+        art += `
+          <ellipse cx="150" cy="${topY - 4}" rx="5.5" ry="9" fill="${pal.petalInner}" stroke="#1b4332" stroke-width="0.8" />
+          <ellipse cx="116" cy="${topY + 18}" rx="4.5" ry="7.5" transform="rotate(-20 116 ${topY + 18})" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.8" />
+          <ellipse cx="184" cy="${topY + 18}" rx="4.5" ry="7.5" transform="rotate(20 184 ${topY + 18})" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.8" />
+        `;
+      } else if (stage >= 6) {
+        const rMain = stage === 7 ? 14 : 11;
+        const rSide = stage === 7 ? 11 : 8.5;
+        art += svgBlossom(150, topY - 4, rMain, pal, 0) +
+               svgBlossom(116, topY + 18, rSide, pal, 18) +
+               svgBlossom(184, topY + 18, rSide, pal, 32);
+        if (stage === 7) {
+          art += svgBlossom(132, topY + 4, 9.5, pal, 12) +
+                 svgBlossom(168, topY + 4, 9.5, pal, 26);
+        }
+      }
+      return art;
+    }
+
+    function renderGardenPlantSceneSVG(plant, growthStage, uid = "g") {
+      const pal = getPlantPalette(plant);
+      const archetype = plant.type || "sakura";
+      const isBaobab = plant.name.toLowerCase().includes("baobab");
+      let plantArt = "";
+
+      if (growthStage === 0) {
+        plantArt = `
+          <path d="M150,187 Q148,194 145,198 M150,189 Q153,194 155,197" stroke="#f5deb3" stroke-width="1.2" fill="none" opacity="0.8" />
+          <ellipse cx="150" cy="184" rx="10" ry="6.5" fill="#b87a3d" stroke="#5c3614" stroke-width="1.2" />
+          <path d="M143,184 Q150,180 157,184" stroke="#6b3e17" stroke-width="1.1" fill="none" />
+          <ellipse cx="147" cy="182" rx="3" ry="1.3" fill="#e6b88a" opacity="0.6" />
+        `;
+      } else if (growthStage === 1) {
+        plantArt = `
+          <path d="M150,187 C148,174 149,163 150,154" stroke="#558b2f" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          ${svgLeaf(138, 154, 12, 5.5, -20, "#689f38", "#aed581")}
+          ${svgLeaf(162, 154, 12, 5.5, 20, "#7cb342", "#c5e1a5")}
+        `;
+      } else if (growthStage === 2 && archetype !== "succulent") {
+        plantArt = `
+          <path d="M150,187 C149,165 150,145 150,130" stroke="#33691e" stroke-width="4" stroke-linecap="round" fill="none" />
+          ${svgLeaf(132, 160, 16, 7.5, -25, "#2e7d32", "#81c784")}
+          ${svgLeaf(168, 155, 16, 7.5, 25, "#388e3c", "#a5d6a7")}
+          ${svgLeaf(135, 138, 14, 6.5, -18, "#43a047", "#a5d6a7")}
+          ${svgLeaf(165, 135, 14, 6.5, 18, "#4caf50", "#c8e6c9")}
+        `;
+      } else if (archetype === "succulent") {
+        plantArt = renderSucculentStage(plant, growthStage, pal);
+      } else if (archetype === "palm") {
+        plantArt = renderPalmStage(plant, growthStage);
+      } else if (archetype === "sunflower") {
+        plantArt = renderSunflowerStage(plant, growthStage, pal);
+      } else if (archetype === "spike") {
+        plantArt = renderSpikeStage(plant, growthStage, pal);
+      } else if (archetype === "bloom") {
+        plantArt = renderHerbaceousBloomStage(plant, growthStage, pal);
+      } else {
+        if (growthStage === 3) {
+          plantArt = `
+            ${svgWoodyTreeFrame(0.78, isBaobab)}
+            ${svgLeaf(96, 133, 14, 6.5, -18, "#2e7d32", "#81c784")}
+            ${svgLeaf(202, 124, 14, 6.5, 18, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(114, 98, 13, 6, -24, "#43a047", "#a5d6a7")}
+            ${svgLeaf(186, 94, 13, 6, 24, "#43a047", "#a5d6a7")}
+            ${svgLeaf(150, 84, 15, 7, -10, "#4caf50", "#c8e6c9")}
+          `;
+        } else if (growthStage === 4) {
+          plantArt = `
+            ${svgWoodyTreeFrame(0.92, isBaobab)}
+            ${svgLeaf(84, 124, 16, 7.5, -20, "#1b5e20", "#81c784")}
+            ${svgLeaf(102, 114, 15, 7, 15, "#2e7d32", "#81c784")}
+            ${svgLeaf(214, 114, 16, 7.5, 20, "#1b5e20", "#81c784")}
+            ${svgLeaf(196, 104, 15, 7, -15, "#2e7d32", "#81c784")}
+            ${svgLeaf(104, 80, 16, 7.5, -30, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(122, 74, 15, 7, 12, "#43a047", "#a5d6a7")}
+            ${svgLeaf(196, 76, 16, 7.5, 30, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(178, 70, 15, 7, -12, "#43a047", "#a5d6a7")}
+            ${svgLeaf(150, 64, 18, 8, -8, "#4caf50", "#c8e6c9")}
+          `;
+        } else if (growthStage === 5) {
+          plantArt = `
+            ${svgWoodyTreeFrame(0.96, isBaobab)}
+            ${svgLeaf(84, 124, 16, 7.5, -20, "#1b5e20", "#81c784")}
+            ${svgLeaf(214, 114, 16, 7.5, 20, "#1b5e20", "#81c784")}
+            ${svgLeaf(102, 80, 16, 7.5, -30, "#2e7d32", "#81c784")}
+            ${svgLeaf(198, 76, 16, 7.5, 30, "#2e7d32", "#81c784")}
+            ${svgLeaf(150, 66, 18, 8, -8, "#388e3c", "#a5d6a7")}
+            <g>
+              <ellipse cx="76" cy="116" rx="4.5" ry="7.5" transform="rotate(-25 76 116)" fill="${pal.petalInner}" stroke="#1b4332" stroke-width="0.7" />
+              <ellipse cx="222" cy="105" rx="4.5" ry="7.5" transform="rotate(25 222 105)" fill="${pal.petalInner}" stroke="#1b4332" stroke-width="0.7" />
+              <ellipse cx="94" cy="70" rx="5" ry="8" transform="rotate(-20 94 70)" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.8" />
+              <ellipse cx="206" cy="66" rx="5" ry="8" transform="rotate(20 206 66)" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.8" />
+              <ellipse cx="145" cy="50" rx="5" ry="8.5" transform="rotate(-10 145 50)" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.8" />
+              <ellipse cx="163" cy="54" rx="5" ry="8.5" transform="rotate(14 163 54)" fill="${pal.petalInner}" stroke="#1b4332" stroke-width="0.7" />
+            </g>
+          `;
+        } else if (growthStage === 6) {
+          plantArt = `
+            ${svgWoodyTreeFrame(1.0, isBaobab)}
+            ${svgLeaf(84, 126, 17, 8, -20, "#1b5e20", "#81c784")}
+            ${svgLeaf(106, 118, 15, 7, 14, "#2e7d32", "#81c784")}
+            ${svgLeaf(216, 114, 17, 8, 20, "#1b5e20", "#81c784")}
+            ${svgLeaf(194, 106, 15, 7, -14, "#2e7d32", "#81c784")}
+            ${svgLeaf(102, 82, 17, 8, -28, "#2e7d32", "#81c784")}
+            ${svgLeaf(198, 78, 17, 8, 28, "#2e7d32", "#81c784")}
+            ${svgLeaf(150, 68, 18, 8.5, -6, "#388e3c", "#a5d6a7")}
+            ${svgBlossom(78, 118, 8.5, pal, 10)}
+            ${svgBlossom(220, 106, 8.5, pal, 25)}
+            ${svgBlossom(96, 72, 9.5, pal, 5)}
+            ${svgBlossom(204, 68, 9.5, pal, 18)}
+            ${svgBlossom(146, 52, 10.5, pal, 0)}
+            ${svgBlossom(164, 58, 9, pal, 30)}
+          `;
+        } else {
+          plantArt = `
+            ${svgWoodyTreeFrame(1.04, isBaobab)}
+            ${svgLeaf(78, 128, 18, 8.5, -24, "#1b5e20", "#81c784")}
+            ${svgLeaf(104, 120, 16, 7.5, 16, "#2e7d32", "#81c784")}
+            ${svgLeaf(220, 116, 18, 8.5, 24, "#1b5e20", "#81c784")}
+            ${svgLeaf(194, 108, 16, 7.5, -16, "#2e7d32", "#81c784")}
+            ${svgLeaf(96, 84, 18, 8.5, -32, "#2e7d32", "#81c784")}
+            ${svgLeaf(122, 78, 16, 7.5, 14, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(204, 80, 18, 8.5, 32, "#2e7d32", "#81c784")}
+            ${svgLeaf(178, 74, 16, 7.5, -14, "#388e3c", "#a5d6a7")}
+            ${svgLeaf(150, 70, 19, 9, -6, "#388e3c", "#a5d6a7")}
+            ${svgBlossom(72, 118, 9.5, pal, 8)}
+            ${svgBlossom(92, 112, 8.5, pal, 28)}
+            ${svgBlossom(84, 126, 8, pal, 45)}
+            ${svgBlossom(224, 106, 9.5, pal, 15)}
+            ${svgBlossom(206, 100, 8.5, pal, 35)}
+            ${svgBlossom(216, 116, 8, pal, 52)}
+            ${svgBlossom(92, 70, 10.5, pal, 12)}
+            ${svgBlossom(112, 66, 9.5, pal, 32)}
+            ${svgBlossom(104, 82, 9, pal, 48)}
+            ${svgBlossom(206, 66, 10.5, pal, 18)}
+            ${svgBlossom(188, 62, 9.5, pal, 38)}
+            ${svgBlossom(196, 78, 9, pal, 55)}
+            ${svgBlossom(138, 52, 11, pal, 4)}
+            ${svgBlossom(154, 46, 11.5, pal, 24)}
+            ${svgBlossom(168, 56, 10.5, pal, 42)}
+            ${svgBlossom(150, 64, 9.5, pal, 60)}
+            <g class="petal-drift">
+              <ellipse cx="62" cy="146" rx="4.2" ry="2.2" transform="rotate(-25 62 146)" fill="${pal.petalOuter}" stroke="${pal.petalInner}" stroke-width="0.4" />
+              <ellipse cx="236" cy="136" rx="4.2" ry="2.2" transform="rotate(20 236 136)" fill="${pal.petalInner}" />
+              <ellipse cx="118" cy="154" rx="3.6" ry="1.9" transform="rotate(15 118 154)" fill="${pal.petalOuter}" />
+            </g>
+          `;
+        }
+      }
+
+      const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `
+        <svg viewBox="0 0 300 220" class="w-full h-52 sm:h-56 xl:h-64 rounded-2xl block" style="background:#bae6fd" aria-label="${plant.name} in garden">
+          <defs>
+            <linearGradient id="sky_${safeUid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="1" />
+              <stop offset="65%" stop-color="#e0f2fe" stop-opacity="1" />
+              <stop offset="100%" stop-color="#fef9c3" stop-opacity="1" />
+            </linearGradient>
+            <linearGradient id="lawn_${safeUid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#86efac" stop-opacity="1" />
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="300" height="145" fill="url(#sky_${safeUid})" />
+          <circle cx="252" cy="40" r="20" fill="#fde047" opacity="0.95" />
+          <circle cx="252" cy="40" r="27" fill="#fef08a" opacity="0.4" />
+          <g fill="#ffffff" opacity="0.9">
+            <ellipse cx="68" cy="44" rx="22" ry="9" />
+            <ellipse cx="82" cy="40" rx="16" ry="10" />
+            <ellipse cx="55" cy="45" rx="14" ry="7" />
+          </g>
+          <path d="M0 132 Q75 98 155 128 T300 118 L300 155 L0 155 Z" fill="#6ee7b7" />
+          <path d="M0 142 Q90 116 185 138 T300 132 L300 160 L0 160 Z" fill="#4ade80" />
+          <g stroke="#a16207" stroke-width="1" fill="#d97706" opacity="0.85">
+            <rect x="12" y="114" width="8" height="36" rx="2" />
+            <rect x="30" y="114" width="8" height="36" rx="2" />
+            <rect x="48" y="114" width="8" height="36" rx="2" />
+            <rect x="8" y="122" width="52" height="4" rx="1" />
+            <rect x="8" y="136" width="52" height="4" rx="1" />
+            <rect x="242" y="114" width="8" height="36" rx="2" />
+            <rect x="260" y="114" width="8" height="36" rx="2" />
+            <rect x="278" y="114" width="8" height="36" rx="2" />
+            <rect x="238" y="122" width="52" height="4" rx="1" />
+            <rect x="238" y="136" width="52" height="4" rx="1" />
+          </g>
+          <rect x="0" y="145" width="300" height="75" fill="url(#lawn_${safeUid})" />
+          <ellipse cx="86" cy="198" rx="16" ry="5.5" fill="#cbd5e1" />
+          <ellipse cx="118" cy="208" rx="14" ry="5" fill="#e2e8f0" />
+          <ellipse cx="216" cy="198" rx="16" ry="5.5" fill="#cbd5e1" />
+          <ellipse cx="150" cy="188" rx="46" ry="11.5" fill="#5c3317" stroke="#3e200d" stroke-width="1.2" />
+          <ellipse cx="150" cy="186" rx="36" ry="7.5" fill="#7c4722" opacity="0.7" />
+          <g class="garden-sway">
+            ${plantArt}
+          </g>
+        </svg>
+      `;
+    }
+
+    let coins = 60;
+    let inventory = { soil: 3, water: 3, sun: 3 };
+    let myPlants = [
+      {
+        uid: "sakura-garden-1",
+        plantName: "Sakura Cherry Blossom",
+        growthStage: 4
+      }
+    ];
+    let triviaIndex = 0;
+    let quizQueue = [];
+    let quizIdx = 0;
+    let quizStreak = 0;
+    let quizLocked = false;
+
+    function applySavedTravelerName() {
+      let savedName = "";
+      try {
+        savedName = (localStorage.getItem("botanicalPlayerName") || "").trim();
+      } catch (e) {}
+      const greetingEl = document.getElementById("traveler-greeting");
+      if (savedName && greetingEl) {
+        greetingEl.textContent = `Traveler: ${savedName}`;
+      }
+    }
+
+    function syncWalletUI() {
+      document.getElementById("header-coins").textContent = coins;
+      document.getElementById("shop-coins").textContent = coins;
+      document.getElementById("inv-soil").textContent = inventory.soil;
+      document.getElementById("inv-water").textContent = inventory.water;
+      document.getElementById("inv-sun").textContent = inventory.sun;
+      document.getElementById("nav-garden-count").textContent = myPlants.length;
+    }
+
+    function switchSection(sec) {
+      ["trivia", "quiz", "shop", "garden"].forEach((name) => {
+        document.getElementById(`section-${name}`).classList.toggle("hidden", name !== sec);
+        const tab = document.getElementById(`tab-${name}`);
+        if (name === sec) {
+          tab.className = "nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-[#ffd54f] text-[#07140e] shadow-[0_0_12px_rgba(255,213,79,0.45)]";
+        } else {
+          tab.className = "nav-tab px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#d8efe2] hover:bg-[#143627]";
+        }
+      });
+      if (sec === "trivia") {
+        renderTriviaCard();
+        renderPlantDirectory();
+      } else if (sec === "quiz") {
+        renderQuizSidebarPlant();
+        renderQuizQuestion();
+      } else if (sec === "shop") {
+        renderShop();
+      } else if (sec === "garden") {
+        renderMyPlants();
+      }
+      syncWalletUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderTriviaCard() {
+      const card = TRIVIA_CARDS[triviaIndex % TRIVIA_CARDS.length];
+      document.getElementById("trivia-badge").textContent = `Trivia Card ${(triviaIndex % TRIVIA_CARDS.length) + 1} of ${TRIVIA_CARDS.length}`;
+      document.getElementById("trivia-origin").textContent = `📍 ${card.origin}`;
+      document.getElementById("trivia-heading").textContent = card.title;
+      document.getElementById("trivia-scientific").textContent = card.scientific;
+      document.getElementById("trivia-phonetic").textContent = card.phonetic;
+      document.getElementById("trivia-story").textContent = card.story;
+      document.getElementById("trivia-tip").textContent = card.tip;
+      document.getElementById("trivia-note").textContent = card.note;
+    }
+
+    function nextTrivia() {
+      triviaIndex = (triviaIndex + 1) % TRIVIA_CARDS.length;
+      playTone(540, "sine", 0.12);
+      renderTriviaCard();
+    }
+
+    function prevTrivia() {
+      triviaIndex = (triviaIndex - 1 + TRIVIA_CARDS.length) % TRIVIA_CARDS.length;
+      playTone(460, "sine", 0.12);
+      renderTriviaCard();
+    }
+
+    function speakTrivia(rate = 0.95, btn = null) {
+      const card = TRIVIA_CARDS[triviaIndex % TRIVIA_CARDS.length];
+      speakText(`${card.title}. Scientific name: ${card.scientific}`, rate, btn);
+    }
+
+    function renderPlantDirectory() {
+      const query = (document.getElementById("plant-search")?.value || "").trim().toLowerCase();
+      const filtered = RAW_PLANTS_50.filter(
+        (p) =>
+          p.name.toLowerCase().includes(query) ||
+          p.scientific.toLowerCase().includes(query) ||
+          p.origin.toLowerCase().includes(query)
+      );
+      document.getElementById("directory-count").textContent = filtered.length;
+      const grid = document.getElementById("plant-directory-grid");
+      grid.innerHTML = "";
+      filtered.forEach((p, idx) => {
+        const el = document.createElement("div");
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.className = "bg-[#091c13] hover:bg-[#0f291d] border border-[#ffd54f]/35 hover:border-[#ffd54f] rounded-2xl p-4 transition flex flex-col justify-between";
+        el.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#153a2a] text-[#ffd54f]">#${idx + 1}</span>
+              <span class="text-[11px] text-[#9ec2ae]">${p.origin}</span>
+            </div>
+            <div class="font-soft-title font-bold text-base text-white mt-1">${p.name}</div>
+            <div class="text-xs italic text-[#ffd54f] font-semibold">${p.scientific}</div>
+            <div class="font-phonetic text-[11px] text-[#b7d6c5] mt-1">${p.phonetic}</div>
+            <p class="text-xs text-[#cbe5d7] mt-2 leading-relaxed">${p.tip}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 mt-3 border-t border-[#ffd54f]/15">
+            <span class="text-xs font-bold text-[#ffd54f]">🪙 ${p.cost}</span>
+            <button type="button" class="say-btn relative px-3 py-1.5 rounded-lg bg-[#153a2a] hover:bg-[#1d4d38] border border-[#ffd54f]/40 text-xs font-bold text-[#ffd54f]">
+              🔊 Listen
+            </button>
+          </div>
+        `;
+        el.style.cursor = "pointer";
+        el.onclick = () => openPlantModal(p);
+        el.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPlantModal(p);
+          }
+        };
+        el.querySelector(".say-btn").onclick = (e) => {
+          e.stopPropagation();
+          speakText(`${p.name}. ${p.scientific}`, 0.9, e.currentTarget);
+        };
+        grid.appendChild(el);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copy[i], copy[j]] = [copy[j], copy[i]];
@@ -325,204 +1356,341 @@
       return copy;
     }
 
-    function show(id) {
-      ["select-screen", "trivia-screen", "quiz-screen", "result-screen"].forEach((s) => {
-        const el = document.getElementById(s);
-        if (el) el.classList.toggle("hidden", s !== id);
-      });
+    function initQuizQueue() {
+      quizQueue = shuffleArray(QUIZ_QUESTIONS);
+      quizIdx = 0;
     }
 
-    function renderPlants() {
-      const grid = document.getElementById("plant-grid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      PLANTS.forEach((p) => {
+    function renderQuizSidebarPlant() {
+      const active = myPlants[0] || { plantName: "Sakura Cherry Blossom", growthStage: 4 };
+      const spec = RAW_PLANTS_50.find((x) => x.name === active.plantName) || RAW_PLANTS_50.find((x) => x.name === "Sakura Cherry Blossom");
+      document.getElementById("quiz-active-plant-name").textContent = spec.name;
+      document.getElementById("quiz-active-plant-stage").textContent = STAGE_LABELS[active.growthStage] || "Growing";
+      document.getElementById("quiz-mini-svg").innerHTML = renderGardenPlantSceneSVG(spec, active.growthStage, "quiz-mini");
+    }
+
+    function renderQuizQuestion() {
+      if (!quizQueue.length) initQuizQueue();
+      if (quizIdx >= quizQueue.length) initQuizQueue();
+      quizLocked = false;
+      const item = quizQueue[quizIdx];
+      document.getElementById("q-progress-badge").textContent = `Botanical Question ${quizIdx + 1} of ${quizQueue.length} (Random)`;
+      document.getElementById("q-progress-bar").style.width = `${((quizIdx + 1) / quizQueue.length) * 100}%`;
+      document.getElementById("q-prompt").textContent = item.q;
+      document.getElementById("q-feedback").classList.add("hidden");
+      document.getElementById("btn-q-next").classList.add("hidden");
+      const options = shuffleArray(item.opts.map((text, idx) => ({ text, correct: idx === item.ans })));
+      const letters = ["A", "B", "C", "D"];
+      const box = document.getElementById("q-options");
+      box.innerHTML = "";
+      options.forEach((opt, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `p-4 rounded-2xl border-2 text-left transition ${
-          p.id === chosenPlant.id ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white"
-        }`;
-        btn.innerHTML = `<div class="text-3xl mb-1">${p.stages[4]}</div><div class="font-heading font-bold">${p.name}</div>`;
-        btn.onclick = () => {
-          chosenPlant = p;
-          playTone(420, "triangle", 0.1);
-          renderPlants();
-        };
-        grid.appendChild(btn);
+        btn.className = "w-full p-3.5 sm:p-4 rounded-2xl bg-[#091d14] hover:bg-[#113122] border border-[#ffd54f]/35 hover:border-[#ffd54f] text-left text-sm sm:text-base font-semibold text-white transition flex items-center gap-3";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-xl bg-[#153a2a] border border-[#ffd54f]/45 text-[#ffd54f] font-bold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.dataset.correct = opt.correct ? "true" : "false";
+        btn.onclick = () => handleQuizAnswer(opt.correct, btn, item.explain);
+        box.appendChild(btn);
       });
     }
 
-    function openTriviaScreen() {
-      triviaIdx = 0;
-      document.getElementById("trivia-plant-name").textContent = chosenPlant.name;
-      renderTriviaCard();
-      show("trivia-screen");
-    }
-
-    function renderTriviaCard() {
-      const t = TRIVIA_CARDS[triviaIdx % TRIVIA_CARDS.length];
-      document.getElementById("trivia-counter").textContent = `Trivia ${(triviaIdx % TRIVIA_CARDS.length) + 1} / ${TRIVIA_CARDS.length}`;
-      document.getElementById("trivia-title").textContent = t.title;
-      document.getElementById("trivia-body").textContent = t.body;
-    }
-
-    function nextTriviaCard() {
-      triviaIdx++;
-      playTone(500, "sine", 0.1);
-      renderTriviaCard();
-    }
-
-    function startQuiz() {
-      queue = shuffleList(MAIN_QUESTIONS);
-      backups = shuffleList(BACKUP_QUESTIONS);
-      usedBackups = 0;
-      idx = 0;
-      score = 0;
-      growth = 0;
-      updatePlant("Let's grow step by step!", false);
-      show("quiz-screen");
-      renderQuestion();
-    }
-
-    function getStageIndex() {
-      if (growth <= 0) return 0;
-      if (growth <= 2) return 1;
-      if (growth <= 5) return 2;
-      if (growth <= 8) return 3;
-      return 4;
-    }
-
-    function updatePlant(msg, animateGrow = true) {
-      const st = getStageIndex();
-      const emojiEl = document.getElementById("plant-emoji");
-      emojiEl.textContent = chosenPlant.stages[st];
-      if (animateGrow) {
-        emojiEl.classList.remove("grow-anim");
-        void emojiEl.offsetWidth;
-        emojiEl.classList.add("grow-anim");
-      }
-      document.getElementById("quiz-plant-label").textContent = `${chosenPlant.stages[st]} ${chosenPlant.name}`;
-      document.getElementById("growth-label").textContent = `${growth}/10`;
-      document.getElementById("score-display").textContent = score;
-      document.getElementById("plant-message").textContent = msg;
-    }
-
-    function waterManually() {
-      playTone(620, "sine", 0.14);
-      const soil = document.getElementById("soil");
-      const fx = document.getElementById("water-fx");
-      if (!soil || !fx) return;
-      soil.classList.remove("soil-dry");
-      soil.classList.add("soil-wet");
-      fx.classList.remove("hidden");
-      setTimeout(() => {
-        fx.classList.add("hidden");
-        soil.classList.remove("soil-wet");
-        soil.classList.add("soil-dry");
-      }, 800);
-    }
-
-    function renderQuestion() {
-      locked = false;
-      const item = queue[idx];
-      document.getElementById("q-counter").textContent = `Question ${idx + 1} of ${queue.length}`;
-      document.getElementById("backup-badge").classList.toggle("hidden", !item.isBackup);
-      document.getElementById("progress-bar").style.width = `${(idx / queue.length) * 100}%`;
-      document.getElementById("question-text").textContent = item.q;
-      document.getElementById("feedback-box").classList.add("hidden");
-      document.getElementById("btn-next").classList.add("hidden");
-
-      const shuffledOptions = shuffleList(
-        item.opts.map((opt, optionIdx) => ({
-          text: opt,
-          isCorrect: optionIdx === item.ans
-        }))
-      );
-
-      const box = document.getElementById("options-box");
-      box.innerHTML = "";
-      shuffledOptions.forEach((choice) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "w-full p-3 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 text-left text-sm font-medium";
-        b.textContent = choice.text;
-        b.dataset.correct = choice.isCorrect ? "true" : "false";
-        b.onclick = () => chooseAnswer(choice.isCorrect, b);
-        box.appendChild(b);
-      });
-    }
-
-    function chooseAnswer(isCorrect, btn) {
-      if (locked) return;
-      locked = true;
-      const item = queue[idx];
-      const btns = document.querySelectorAll("#options-box button");
-      btns.forEach((b) => (b.disabled = true));
-
-      const fb = document.getElementById("feedback-box");
-      const title = document.getElementById("feedback-title");
-      const desc = document.getElementById("feedback-desc");
-
+    function handleQuizAnswer(isCorrect, btn, explanation) {
+      if (quizLocked) return;
+      quizLocked = true;
+      document.querySelectorAll("#q-options button").forEach((b) => (b.disabled = true));
+      const fb = document.getElementById("q-feedback");
+      const title = document.getElementById("q-feedback-title");
+      const body = document.getElementById("q-feedback-body");
       if (isCorrect) {
-        score++;
-        if (growth < 10) growth++;
-        playTone(660, "triangle", 0.2);
-        waterManually();
-        updatePlant("Nice! Grown a little taller!", true);
-        btn.className = "w-full p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left text-sm font-bold";
-        fb.className = "rounded-2xl p-3 mb-3 text-xs md:text-sm border bg-emerald-50 border-emerald-200";
-        title.textContent = "Correct! +1 Growth 🌱";
+        coins += 15;
+        quizStreak++;
+        playTone(720, "sine", 0.22);
+        btn.className = "w-full p-3.5 sm:p-4 rounded-2xl bg-[#15422e] border-2 border-[#ffd54f] text-left text-sm sm:text-base font-bold text-[#ffd54f] flex items-center gap-3";
+        fb.className = "rounded-2xl p-4 mb-4 border bg-[#103022] border-[#ffd54f]/65";
+        title.textContent = "🪙 Correct! +15 Coins Added to Your Wallet";
       } else {
-        playTone(210, "sawtooth", 0.2);
-        btn.className = "w-full p-3 rounded-2xl border-2 border-rose-400 bg-rose-50 text-left text-sm";
-        btns.forEach((b) => {
+        quizStreak = 0;
+        playTone(250, "triangle", 0.22);
+        btn.className = "w-full p-3.5 sm:p-4 rounded-2xl bg-[#381818] border-2 border-[#f87171] text-left text-sm sm:text-base font-semibold text-red-200 flex items-center gap-3";
+        document.querySelectorAll("#q-options button").forEach((b) => {
           if (b.dataset.correct === "true") {
-            b.className = "w-full p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left text-sm font-bold";
+            b.className = "w-full p-3.5 sm:p-4 rounded-2xl bg-[#15422e] border-2 border-[#ffd54f] text-left text-sm sm:text-base font-bold text-[#ffd54f] flex items-center gap-3";
           }
         });
-        if (usedBackups < 5 && backups.length > 0) {
-          queue.push({ ...backups.shift(), isBackup: true });
-          usedBackups++;
-          updatePlant(`Added backup question (${usedBackups}/5)!`, false);
-          title.textContent = `Not quite — Backup added (${usedBackups}/5)`;
-        } else {
-          updatePlant("Keep going!", false);
-          title.textContent = "Not quite — no backups left";
-        }
-        fb.className = "rounded-2xl p-3 mb-3 text-xs md:text-sm border bg-amber-50 border-amber-200";
+        fb.className = "rounded-2xl p-4 mb-4 border bg-[#1b1f1c] border-[#ffd54f]/40";
+        title.textContent = "💡 Good try! Here is the answer:";
       }
-
-      desc.textContent = item.tip;
+      body.textContent = explanation;
       fb.classList.remove("hidden");
-      const next = document.getElementById("btn-next");
-      next.textContent = idx + 1 < queue.length ? "Next →" : "See Result 🌱";
-      next.classList.remove("hidden");
+      document.getElementById("quiz-streak").textContent = quizStreak;
+      syncWalletUI();
+      const nextBtn = document.getElementById("btn-q-next");
+      nextBtn.textContent = quizIdx + 1 < quizQueue.length ? "Next Trivia Question →" : "More Trivia Questions →";
+      nextBtn.classList.remove("hidden");
     }
 
-    function nextQuestion() {
-      idx++;
-      if (idx < queue.length) renderQuestion();
-      else showResult();
+    function nextQuizQuestion() {
+      quizIdx++;
+      if (quizIdx >= quizQueue.length) {
+        initQuizQueue();
+      }
+      renderQuizQuestion();
     }
 
-    function showResult() {
-      playTone(784, "triangle", 0.25);
-      const st = getStageIndex();
-      document.getElementById("final-plant").textContent = chosenPlant.stages[st];
-      document.getElementById("result-heading").textContent = `${chosenPlant.name} Result`;
-      document.getElementById("result-subtext").textContent = growth >= 7 ? "Your plant grew nicely!" : "Good try! Play again anytime.";
-      document.getElementById("stat-correct").textContent = score;
-      document.getElementById("stat-growth").textContent = `${growth}/10`;
-      document.getElementById("stat-backups").textContent = `${usedBackups}/5`;
-      show("result-screen");
+    function speakCurrentQuestion(btn = null) {
+      const item = quizQueue[quizIdx];
+      if (item) speakText(item.q, 0.95, btn);
     }
 
-    function resetToStart() {
-      renderPlants();
-      show("select-screen");
+    function renderShop() {
+      const supplyGrid = document.getElementById("supply-grid");
+      supplyGrid.innerHTML = "";
+      SUPPLIES.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "bg-[#091c13] border border-[#ffd54f]/45 rounded-2xl p-4 flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">${s.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#153a2a] text-[#ffd54f] text-xs font-bold">🪙 ${s.cost}</span>
+            </div>
+            <div class="font-soft-title font-bold text-base text-white">${s.name}</div>
+            <p class="text-xs text-[#a8ccb8] mt-1">${s.desc}</p>
+          </div>
+          <button type="button" onclick="buySupply('${s.id}', ${s.cost})" class="mt-4 w-full py-2.5 rounded-xl bg-[#ffd54f] hover:bg-[#ffe082] text-[#07140e] font-bold text-xs sm:text-sm transition">
+            Buy ${s.name}
+          </button>
+        `;
+        supplyGrid.appendChild(card);
+      });
+      const seedQuery = (document.getElementById("seed-search")?.value || "").trim().toLowerCase();
+      const filteredSeeds = RAW_PLANTS_50.filter(
+        (p) =>
+          p.name.toLowerCase().includes(seedQuery) ||
+          p.origin.toLowerCase().includes(seedQuery) ||
+          p.type.toLowerCase().includes(seedQuery)
+      );
+      const countEl = document.getElementById("seed-shop-count");
+      if (countEl) countEl.textContent = filteredSeeds.length;
+      const seedGrid = document.getElementById("seed-shop-grid");
+      seedGrid.innerHTML = "";
+      if (filteredSeeds.length === 0) {
+        seedGrid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[#9ec2ae] bg-[#091c13] border border-[#ffd54f]/25 rounded-2xl">No seed packets found matching "${seedQuery}".</div>`;
+      }
+      filteredSeeds.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "bg-[#091c13] border border-[#ffd54f]/35 hover:border-[#ffd54f] rounded-2xl p-4 flex flex-col justify-between transition";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#143727] text-[#9ec2ae]">${p.type}</span>
+              <span class="text-xs font-bold text-[#ffd54f]">🪙 ${p.cost}</span>
+            </div>
+            <div class="font-soft-title font-bold text-base text-white mt-1">${p.name}</div>
+            <div class="text-[11px] text-[#9ec2ae]">${p.origin}</div>
+          </div>
+          <button type="button" onclick="buySeed('${p.name.replace(/'/g, "\\'")}', ${p.cost})" class="mt-3 w-full py-2.5 rounded-xl bg-[#143727] hover:bg-[#ffd54f] text-[#ffd54f] hover:text-[#07140e] border border-[#ffd54f]/50 font-bold text-xs sm:text-sm transition">
+            Buy Seed Packet
+          </button>
+        `;
+        seedGrid.appendChild(card);
+      });
     }
 
-    renderPlants();
+    function buySupply(type, cost) {
+      if (coins < cost) {
+        playTone(220, "triangle", 0.2);
+        return;
+      }
+      coins -= cost;
+      inventory[type] = (inventory[type] || 0) + 1;
+      playTone(680, "sine", 0.18);
+      syncWalletUI();
+      renderShop();
+    }
+
+    function buySeed(plantName, cost) {
+      if (coins < cost) {
+        playTone(220, "triangle", 0.2);
+        return;
+      }
+      coins -= cost;
+      myPlants.unshift({
+        uid: `${plantName}-${Date.now()}`,
+        plantName,
+        growthStage: 0
+      });
+      playTone(760, "sine", 0.22);
+      syncWalletUI();
+      switchSection("garden");
+    }
+
+    function showGardenBanner(msg) {
+      const b = document.getElementById("garden-action-banner");
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+
+    function applySupplyToPlant(uid, supplyType) {
+      const plantObj = myPlants.find((x) => x.uid === uid);
+      if (!plantObj) return;
+      if ((inventory[supplyType] || 0) <= 0) {
+        playTone(220, "triangle", 0.2);
+        showGardenBanner(`⚠️ You have 0 ${supplyType} left! Buy more in Seed & Care Shop or earn coins in Trivia Quiz.`);
+        return;
+      }
+      if (plantObj.growthStage >= 7) {
+        showGardenBanner(`🌸 ${plantObj.plantName} is already at full botanical bloom (Stage 8/8)!`);
+        return;
+      }
+      inventory[supplyType]--;
+      plantObj.growthStage = Math.min(7, plantObj.growthStage + 1);
+      playTone(640 + plantObj.growthStage * 55, "sine", 0.22);
+      syncWalletUI();
+      renderMyPlants();
+      showGardenBanner(`🌿 Used ${supplyType}! ${plantObj.plantName} grew to ${STAGE_LABELS[plantObj.growthStage]}.`);
+    }
+
+    function renderMyPlants() {
+      const grid = document.getElementById("my-plants-grid");
+      grid.innerHTML = "";
+      myPlants.forEach((item) => {
+        const spec = RAW_PLANTS_50.find((p) => p.name === item.plantName) || RAW_PLANTS_50.find((p) => p.name === "Sakura Cherry Blossom");
+        const pct = Math.round(((item.growthStage + 1) / 8) * 100);
+        const card = document.createElement("div");
+        card.className = "bg-[#081b12] border border-[#ffd54f]/55 rounded-3xl p-5 flex flex-col justify-between shadow-[0_0_20px_-6px_rgba(255,213,79,0.25)]";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-[#ffd54f]">${STAGE_LABELS[item.growthStage]}</span>
+              <span class="text-[11px] text-[#9ec2ae]">${spec.origin}</span>
+            </div>
+            <div class="w-full h-1.5 bg-[#0e2a1d] rounded-full overflow-hidden mb-2">
+              <div class="h-full bg-gradient-to-r from-[#22c55e] to-[#ffd54f] transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <h3 class="font-soft-title text-lg font-bold text-white mb-2">${spec.name}</h3>
+            <div id="canvas-${item.uid}" tabindex="0" role="button" onclick="clickPlantCanvas('${item.uid}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();clickPlantCanvas('${item.uid}');}" title="Click or press Enter to nurture & grow!" class="clickable-plant-box border border-[#ffd54f]/35 rounded-2xl overflow-hidden bg-[#d8f3dc] select-none">
+              ${renderGardenPlantSceneSVG(spec, item.growthStage, item.uid)}
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#07150f]/80 backdrop-blur-sm border border-[#ffd54f]/60 text-[10px] font-bold text-[#ffd54f] shadow">
+                👆 Tap Plant to Grow
+              </span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3">
+            <button type="button" onclick="applySupplyToPlant('${item.uid}', 'soil')" class="py-2.5 px-2 rounded-xl bg-[#123223] hover:bg-[#194531] border border-[#ffd54f]/45 text-xs font-bold text-[#e9f5ee] transition">
+              🪨 Soil (${inventory.soil})
+            </button>
+            <button type="button" onclick="applySupplyToPlant('${item.uid}', 'water')" class="py-2.5 px-2 rounded-xl bg-[#123223] hover:bg-[#194531] border border-[#ffd54f]/45 text-xs font-bold text-[#e9f5ee] transition">
+              💧 Water (${inventory.water})
+            </button>
+            <button type="button" onclick="applySupplyToPlant('${item.uid}', 'sun')" class="py-2.5 px-2 rounded-xl bg-[#123223] hover:bg-[#194531] border border-[#ffd54f]/45 text-xs font-bold text-[#e9f5ee] transition">
+              ☀️ Sun (${inventory.sun})
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const quizVisible = !document.getElementById("section-quiz").classList.contains("hidden");
+      if (!quizVisible) return;
+      if (["1", "2", "3", "4"].includes(e.key) && !quizLocked) {
+        const btns = document.querySelectorAll("#q-options button");
+        const target = btns[parseInt(e.key, 10) - 1];
+        if (target) target.click();
+      } else if (e.key === "Enter" && quizLocked) {
+        const nextBtn = document.getElementById("btn-q-next");
+        if (!nextBtn.classList.contains("hidden")) nextBtn.click();
+      }
+    });
+
+    function spawnBurst(containerId, label) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const badge = document.createElement("div");
+      badge.className = "burst-badge px-3 py-1 rounded-full bg-[#07150f]/90 border border-[#ffd54f] text-[#ffd54f] font-bold text-xs shadow-lg";
+      badge.textContent = label;
+      box.appendChild(badge);
+      setTimeout(() => badge.remove(), 920);
+    }
+
+    function clickPlantCanvas(uid) {
+      const plantObj = myPlants.find((x) => x.uid === uid);
+      if (!plantObj) return;
+      if (plantObj.growthStage >= 7) {
+        playTone(880, "sine", 0.25);
+        spawnBurst(`canvas-${uid}`, "🌸 Full Bloom! (8/8)");
+        showGardenBanner(`🌸 ${plantObj.plantName} is already at full botanical bloom (Stage 8/8)!`);
+        return;
+      }
+      const order = ["water", "sun", "soil"];
+      const available = order.find((k) => (inventory[k] || 0) > 0);
+      if (!available) {
+        playTone(220, "triangle", 0.2);
+        spawnBurst(`canvas-${uid}`, "⚠️ Need Soil, Water, or Sun");
+        showGardenBanner("Out of supplies. Get more in Seed & Care Shop or the quiz.");
+        return;
+      }
+      const icons = { water: "💧 Watered! +1 Stage", sun: "☀️ Sunlit! +1 Stage", soil: "🪨 Fresh Soil! +1 Stage" };
+      applySupplyToPlant(uid, available);
+      spawnBurst(`canvas-${uid}`, icons[available]);
+    }
+
+    function openPlantModal(p) {
+      playTone(620, "sine", 0.14);
+      document.getElementById("modal-origin").textContent = `📍 ${p.origin}`;
+      document.getElementById("modal-name").textContent = p.name;
+      document.getElementById("modal-sci").textContent = p.scientific;
+      document.getElementById("modal-phon").textContent = `Sound Guide: ${p.phonetic}`;
+      document.getElementById("modal-tip").textContent = p.tip;
+      document.getElementById("modal-svg").innerHTML = renderGardenPlantSceneSVG(p, 7, "modal-preview");
+      const listenBtn = document.getElementById("modal-listen-btn");
+      listenBtn.onclick = (e) => speakText(`${p.name}. Scientific name: ${p.scientific}`, 0.9, e.currentTarget);
+      const plantBtn = document.getElementById("modal-plant-btn");
+      plantBtn.textContent = `🌱 Plant Seed (🪙 ${p.cost})`;
+      plantBtn.onclick = () => {
+        closePlantModal();
+        buySeed(p.name, p.cost);
+      };
+      document.getElementById("plant-modal").classList.remove("hidden");
+    }
+
+    function closePlantModal() {
+      document.getElementById("plant-modal").classList.add("hidden");
+    }
+
+    applySavedTravelerName();
+    syncWalletUI();
+    renderMyPlants();
+    renderTriviaCard();
+    renderPlantDirectory();
+    initQuizQueue();
   </script>
+
+  <div id="plant-modal" onclick="if(event.target===this) closePlantModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="gold-edge-card rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button type="button" onclick="closePlantModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#143727] hover:bg-[#1e4f39] border border-[#ffd54f]/50 text-[#ffd54f] font-bold text-sm">✕</button>
+      <div>
+        <span id="modal-origin" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#153a2a] text-[#ffd54f]"></span>
+        <h3 id="modal-name" class="font-soft-title text-2xl font-bold text-white mt-2"></h3>
+        <div id="modal-sci" class="text-sm italic text-[#ffd54f] font-semibold"></div>
+        <div id="modal-phon" class="font-phonetic text-xs text-[#b7d6c5] mt-0.5"></div>
+      </div>
+      <div id="modal-svg" class="border border-[#ffd54f]/40 rounded-2xl overflow-hidden"></div>
+      <p id="modal-tip" class="text-xs sm:text-sm text-[#d8efe2] leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="modal-listen-btn" type="button" class="relative py-2.5 px-3 rounded-xl bg-[#153a2a] hover:bg-[#1e4f39] border border-[#ffd54f]/50 text-[#ffd54f] font-bold text-xs sm:text-sm">
+          🔊 Pronounce Name
+        </button>
+        <button id="modal-plant-btn" type="button" class="py-2.5 px-3 rounded-xl bg-[#ffd54f] hover:bg-[#ffe082] text-[#07140e] font-bold text-xs sm:text-sm">
+          🌱 Plant Seed
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
